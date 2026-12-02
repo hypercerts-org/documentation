@@ -234,6 +234,23 @@ test('configures the API types package releases from its own changelog and scope
   assert.equal(parseMarkdownFrontmatter(page).externalDoc, 'api-types-changelog');
 });
 
+test('configures CGS service and types package releases from separate tags', () => {
+  const sources = loadExternalDocSources();
+  assert.equal(sources.find(({ id }) => id === 'cgs-changelog').releaseTagPrefix, 'v');
+  assert.deepEqual(sources.find(({ id }) => id === 'cgs-types-changelog'), {
+    id: 'cgs-types-changelog',
+    title: 'Certified Group Service types changelog',
+    repo: 'hypercerts-org/certified-group-service',
+    ref: 'main',
+    path: 'packages/certified-group-service/CHANGELOG.md',
+    trackRelease: true,
+    releaseTagPrefix: '@hypercerts-org/certified-group-service@',
+  });
+
+  const page = readFileSync(join(__dirname, '..', 'pages', 'releases', 'cgs-types.md'), 'utf8');
+  assert.equal(parseMarkdownFrontmatter(page).externalDoc, 'cgs-types-changelog');
+});
+
 test('release page links to its source repository in rendering and raw Markdown', () => {
   const localMarkdown = '---\nexternalDoc: epds\nrepositoryLink: true\n---\n';
   const frontmatter = parseMarkdownFrontmatter(localMarkdown);
@@ -313,4 +330,14 @@ test('rejects stale local fallback content on external pages', () => {
     () => resolvePageDocument({ title: 'ePDS', externalDoc: 'epds' }, localMarkdown, content, 'pages/epds.md'),
     /pages\/epds.md sets externalDoc and must not contain a local Markdown body/,
   );
+});
+
+test('changelog version headings get their release date without changing the heading id text', () => {
+  const { addReleaseDates } = require('../lib/external-doc-page');
+  const markdown = '# pkg\n\n## 0.2.0\n\n### Minor Changes\n\n## 0.1.0\n\n## 1.0.0 (published by mistake)\n';
+  assert.equal(
+    addReleaseDates(markdown, { '0.2.0': '2026-11-27', '1.0.0': '2026-10-01' }),
+    '# pkg\n\n## 0.2.0 {% release-date date="2026-11-27" /%}\n\n### Minor Changes\n\n## 0.1.0\n\n## 1.0.0 (published by mistake) {% release-date date="2026-10-01" /%}\n',
+  );
+  assert.equal(addReleaseDates(markdown, undefined), markdown);
 });

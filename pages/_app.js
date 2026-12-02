@@ -17,6 +17,7 @@ import { Analytics } from '@vercel/analytics/next';
 import NextLink from 'next/link';
 import { UIProvider } from '@hypercerts-org/ui-react';
 import { DocsHero } from '../components/DocsHero';
+import { ReleaseDate } from '../components/ReleaseDate';
 
 const components = {
   Callout,
@@ -33,6 +34,7 @@ const components = {
   SharedLanguageDiagram,
   StackDiagram,
   DocsHero,
+  ReleaseDate,
 };
 
 export default function App({ Component, pageProps }) {

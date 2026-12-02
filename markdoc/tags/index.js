@@ -8,6 +8,7 @@ import accountRecordsDiagram from './account-records-diagram.markdoc';
 import sharedLanguageDiagram from './shared-language-diagram.markdoc';
 import stackDiagram from './stack-diagram.markdoc';
 import docsHero from './docs-hero.markdoc';
+import releaseDate from './release-date.markdoc';
 
 export default {
   br,
@@ -20,4 +21,5 @@ export default {
   'shared-language-diagram': sharedLanguageDiagram,
   'stack-diagram': stackDiagram,
   'docs-hero': docsHero,
+  'release-date': releaseDate,
 };

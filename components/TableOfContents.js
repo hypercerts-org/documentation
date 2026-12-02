@@ -25,14 +25,17 @@ export function TableOfContents() {
       const id = ids[index];
       if (el.id !== id) el.id = id;
       const anchor = el.querySelector(":scope > .heading-anchor");
+      const date = el.querySelector(":scope > .release-date");
       const text = Array.from(el.childNodes)
-        .filter((child) => child !== anchor)
+        .filter((child) => child !== anchor && child !== date)
         .map((child) => child.textContent)
-        .join("");
+        .join("")
+        .trim();
 
       return {
         id,
         text,
+        date: date?.getAttribute("datetime") || null,
         level: Number(el.tagName.slice(1)),
       };
     });
@@ -91,7 +94,7 @@ export function TableOfContents() {
   return (
     <nav className="toc" aria-label="Table of contents">
       <div className="toc-list">
-        {headings.map(({ id, text, level }) => (
+        {headings.map(({ id, text, date, level }) => (
           <div
             key={id}
             className={`toc-item${activeId === id ? " toc-item-active" : ""}`}
@@ -116,6 +119,7 @@ export function TableOfContents() {
               }}
             >
               {text}
+              {date && <span className="toc-date">{date}</span>}
             </a>
           </div>
         ))}

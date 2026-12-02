@@ -35,6 +35,13 @@
     "description": "Group accounts, permissions, and shared repository management."
   },
   {
+    "id": "cgs-types",
+    "title": "Certified Group Service types",
+    "path": "/releases/cgs-types",
+    "description": "The @hypercerts-org/certified-group-service npm package: typed XRPC definitions for calling CGS with @atproto/lex.",
+    "sourceId": "cgs-types-changelog"
+  },
+  {
     "id": "entryway",
     "title": "Entryway",
     "path": "/releases/entryway",
