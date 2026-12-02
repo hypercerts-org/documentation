@@ -28,6 +28,15 @@ sources:
     ref: main
     path: CHANGELOG.md
     trackRelease: true
+    releaseTagPrefix: 'v'
+
+  - id: cgs-types-changelog
+    title: Certified Group Service types changelog
+    repo: hypercerts-org/certified-group-service
+    ref: main
+    path: packages/certified-group-service/CHANGELOG.md
+    trackRelease: true
+    releaseTagPrefix: '@hypercerts-org/certified-group-service@'
 
   - id: relay-changelog
     title: Hypercerts Relay changelog

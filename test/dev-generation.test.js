@@ -8,7 +8,7 @@ const { sha256 } = require('../lib/external-docs-snapshot');
 const { readCompatibleSnapshot, loadExternalSnapshots } = require('../lib/external-docs-cache');
 
 const source = { id: 'test', title: 'Test', repo: 'hypercerts-org/example', ref: 'main', path: 'CHANGELOG.md', trackRelease: true };
-const snapshot = { ...source, markdown: '# Changelog', contentHash: sha256('# Changelog'), release: null };
+const snapshot = { ...source, markdown: '# Changelog', contentHash: sha256('# Changelog'), release: null, releaseDates: {} };
 const cached = { schemaVersion: 1, generatedAt: '2026-09-01T00:00:00Z', sources: { test: snapshot } };
 function cacheFile(context, content = cached) {
   const directory = mkdtempSync(join(tmpdir(), 'docs-dev-cache-'));
@@ -87,6 +87,7 @@ test('incomplete, corrupted, or pre-release-metadata snapshots are not reused', 
     { ...cached, sources: { test: { ...snapshot, markdown: '# Changed' } } },
     { ...cached, sources: { test: { ...snapshot, release: undefined } } },
     { ...cached, sources: { test: { ...snapshot, release: { version: '1.0.0-beta' } } } },
+    { ...cached, sources: { test: { ...snapshot, releaseDates: undefined } } },
     { ...cached, generatedAt: 'invalid' },
   ]) {
     assert.equal(readCompatibleSnapshot([source], cacheFile(context, content)), null);

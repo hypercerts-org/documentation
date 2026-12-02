@@ -953,6 +953,13 @@ a.sidebar-link-active:hover {
   color: var(--color-text-heading);
 }
 
+.toc-date {
+  margin-left: var(--space-2);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
 .toc-link-h3 {
   font-size: 13px;
   padding-left: 24px;
@@ -1099,6 +1106,18 @@ a.sidebar-link-active:hover {
 /* Heading anchor links */
 .heading-anchor-target {
   position: relative;
+}
+
+/* Release date beside a changelog version heading. */
+.release-date {
+  margin-left: var(--space-3);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
 }
 
 .heading-anchor {
