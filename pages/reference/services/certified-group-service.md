@@ -57,31 +57,36 @@ The recommended path is a direct call from your backend:
 1. With the user's signed-in session, ask the user's PDS for a service auth token addressed to CGS, using the standard method `com.atproto.server.getServiceAuth`.
 2. Send the write to CGS with that token and the group in `repo`.
 
-```ts
-const CGS = 'https://groups.certified.app'
+[`@hypercerts-org/certified-group-service`](https://www.npmjs.com/package/@hypercerts-org/certified-group-service) provides typed definitions of every CGS method for the [`@atproto/lex`](https://www.npmjs.com/package/@atproto/lex) client, plus `com.atproto.server.getServiceAuth` for minting the token. Each method sits at its NSID path, with typed parameters, inputs, and outputs.
 
-// 1. Ask the user's PDS for a token addressed to CGS
-const { data } = await agent.com.atproto.server.getServiceAuth({
-  aud: 'did:web:groups.certified.app',
-  lxm: 'app.certified.group.repo.createRecord',
-})
-
-// 2. Call CGS directly, naming the group in `repo`
-const res = await fetch(`${CGS}/xrpc/app.certified.group.repo.createRecord`, {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${data.token}`,
-  },
-  body: JSON.stringify({
-    repo: groupDid,
-    collection: 'org.hypercerts.claim.activity',
-    record: activityRecord,
-  }),
-})
+```bash
+pnpm add @hypercerts-org/certified-group-service @atproto/lex
 ```
 
-The same pattern works for `putRecord`, `deleteRecord`, and `uploadBlob`, with a new token for each request. Uploads are limited to 5 MB by default.
+```typescript
+import { Client } from "@atproto/lex";
+import { app, com } from "@hypercerts-org/certified-group-service";
+
+const pds = new Client(session); // the user's signed-in OAuth session
+const cgs = new Client("https://groups.certified.app");
+
+const createRecord = app.certified.group.repo.createRecord;
+
+// 1. Ask the user's PDS for a single-use token for this one method
+const { token } = await pds.call(com.atproto.server.getServiceAuth, {
+  aud: "did:web:groups.certified.app",
+  lxm: createRecord.main.nsid,
+});
+
+// 2. Call CGS directly, naming the group in `repo`
+const { uri, cid } = await cgs.call(
+  createRecord,
+  { repo: groupDid, collection: "org.hypercerts.claim.activity", record: activityRecord },
+  { headers: { authorization: `Bearer ${token}` } },
+);
+```
+
+The same pattern works for every CGS method, such as `putRecord`, `deleteRecord`, and `uploadBlob`. Mint a new token for each request, with `lxm` set to the method you call. Uploads are limited to 5 MB by default. The package's versions are listed under [CGS types releases](/releases/cgs-types).
 
 To use service proxying instead, send the request to the user's PDS with the header `atproto-proxy: did:web:<cgs-host>#certified_group_service` and the group in `repo`. Proxied writes need the `app.certified.group.repo.*` names shown above, because a PDS treats the standard `com.atproto.repo.*` names as writes to the user's own repository. Direct calls accept either set of names. Imported groups can only be reached with direct calls.
 
@@ -101,4 +106,4 @@ The source code is in the [certified-group-service repository](https://github.co
 - [Certified PDSs](/reference/services/certified-pdss)
 - [Entryway](/reference/services/entryway)
 - [Account & Identity Setup](/architecture/account-and-identity)
-- [CGS releases](/releases/cgs)
+- [CGS releases](/releases/cgs) and [CGS types releases](/releases/cgs-types)
