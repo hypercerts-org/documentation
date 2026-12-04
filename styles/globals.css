@@ -73,7 +73,7 @@
   scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
 }
 
-.layout-content pre {
+.layout-content pre:not(.codeblock-pre) {
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
 }
@@ -150,6 +150,8 @@ html[data-hc-theme] {
   --color-bg-warm: var(--hc-surface-warm);
   --color-bg-panel: var(--hc-surface-panel);
   --color-tone: var(--hc-fill-subtle);
+  /* one step further from the panel, for hover on tone fills */
+  --color-tone-2: color-mix(in oklab, var(--hc-fill-subtle), var(--hc-text-title) 6%);
   --color-border: var(--hc-line-hairline);
   --color-border-strong: color-mix(in oklab, var(--hc-text-muted) 45%, var(--hc-line-hairline));
 
@@ -181,9 +183,9 @@ html[data-hc-theme] {
   --color-code-muted: #8f9b96;
   --color-code-punct: #a3ada8;
   --color-code-string: #cfe98a;
-  --color-code-keyword: #9ccbe6;
+  --color-code-keyword: #86d9b9;
   --color-code-number: #f7c948;
-  --color-code-property: #86d9b9;
+  --color-code-property: #9ccbe6;
   --color-code-function: #f4b98a;
   --color-inline-code-bg: #efeee8;
 
@@ -408,6 +410,19 @@ html {
   }
 }
 
+/* Text for screen readers only */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 body {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -476,7 +491,8 @@ img {
   padding: 0 var(--space-2) 0 var(--space-5);
   gap: var(--space-4);
   border-radius: 18px;
-  background: color-mix(in oklab, var(--color-panel) 80%, transparent);
+  /* Opaque enough that nav text keeps 4.5:1 over dark code blocks and the hero */
+  background: color-mix(in oklab, var(--color-panel) 92%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
   backdrop-filter: blur(20px) saturate(1.5);
   box-shadow: 0 0 0 1px rgba(18, 18, 17, 0.06), 0 8px 30px -12px rgba(18, 18, 17, 0.18);
@@ -577,6 +593,7 @@ html.dark .layout-logo-dark {
   display: none;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
   background: none;
@@ -589,6 +606,42 @@ html.dark .layout-logo-dark {
 
 .hamburger-btn:hover {
   background: var(--color-tone);
+}
+
+/* Two bars that turn into a cross, as on hypercerts.org */
+.hamburger-icon {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 12px;
+}
+
+.hamburger-icon span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.3s var(--ease-soft), top 0.3s var(--ease-soft);
+}
+
+.hamburger-icon span:first-child {
+  top: 0;
+}
+
+.hamburger-icon span:last-child {
+  top: 10px;
+}
+
+.hamburger-btn-open .hamburger-icon span:first-child {
+  top: 5px;
+  transform: rotate(45deg);
+}
+
+.hamburger-btn-open .hamburger-icon span:last-child {
+  top: 5px;
+  transform: rotate(-45deg);
 }
 
 /* Mobile search icon button */
@@ -615,6 +668,7 @@ html.dark .layout-logo-dark {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
   background: none;
@@ -765,6 +819,11 @@ html.dark .theme-toggle-moon {
   color: var(--color-text-title);
 }
 
+.header-site-link-arrow {
+  margin-left: 0.2em;
+  font-size: 0.85em;
+}
+
 @media (min-width: 1280px) {
   .header-site-link {
     display: inline-flex;
@@ -776,6 +835,7 @@ html.dark .theme-toggle-moon {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
   border-radius: 999px;
@@ -791,14 +851,55 @@ html.dark .theme-toggle-moon {
   text-decoration: none;
 }
 
-/* ===== Breadcrumbs ===== */
-.breadcrumbs {
+/* Bigger header targets on touch screens */
+@media (pointer: coarse) {
+  .hamburger-btn,
+  .theme-toggle,
+  .header-icon-link {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ===== Page head: breadcrumbs, with the page tools beside them =====
+ * One wrapping row: the tools sit to the right while there is room and
+ * drop under the trail when there isn't. */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
   margin-bottom: var(--space-4);
-  padding-right: 15rem;
+}
+
+.breadcrumbs {
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .breadcrumbs ol {
   font-size: 0.86rem;
+}
+
+/* Every crumb at one weight: links in ink-2, the current page in ink */
+.breadcrumbs ol,
+.breadcrumbs a,
+.breadcrumbs .font-hc-medium {
+  font-weight: 400;
+}
+
+.breadcrumbs a,
+.breadcrumbs span:not([aria-current]) {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  color: var(--color-text-heading);
+}
+
+.breadcrumbs [aria-current] {
+  color: var(--color-text-heading);
 }
 
 /* ===== Layout Container =====
@@ -808,7 +909,8 @@ html.dark .theme-toggle-moon {
   display: flex;
   align-items: flex-start;
   gap: var(--gutter);
-  max-width: 1720px;
+  /* the header bar is 1720px; the panels line up with its edges */
+  max-width: calc(1720px + 2 * var(--gutter));
   margin: 0 auto;
   padding: var(--gutter);
   min-height: calc(100vh - var(--header-height));
@@ -848,8 +950,8 @@ html.dark .theme-toggle-moon {
   padding: var(--space-5) var(--space-2) var(--space-8);
   transition: opacity 0.2s ease, visibility 0.2s ease;
   opacity: 1;
-  visibility: visible;
   scrollbar-gutter: stable;
+  overscroll-behavior: contain;
 }
 
 .sidebar-collapse-btn {
@@ -987,9 +1089,19 @@ a.sidebar-link-active:hover {
   margin-top: 2px;
 }
 
+/* Version numbers read as data: mono and lowercase, as in the sidebar */
 .release-badge {
   align-self: flex-start;
   margin: 4px 0;
+  font-family: var(--font-mono) !important;
+  font-size: 0.72rem !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+/* On a canvas-toned card the badge takes the panel tone so it stays visible */
+.card-link .release-badge {
+  background: var(--color-panel);
 }
 
 .sidebar-link-label {
@@ -1113,14 +1225,39 @@ a.sidebar-link-active:hover {
 
 /* ===== Page tools and Last Updated ===== */
 .page-tools {
-  position: absolute;
-  top: calc(var(--space-8) - 6px);
-  right: clamp(var(--space-6), 4.4vw, 72px);
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  margin: 0;
+  gap: 6px;
+  margin: 0 0 0 auto;
+}
+
+/* The website's soft button: a tone fill, no outline */
+.page-tools > a,
+.page-tools > button {
+  height: 32px;
+  padding: 0 12px;
+  border-color: transparent;
+  background: var(--color-tone);
+  color: var(--color-text-heading);
+  font-size: 0.82rem;
+  font-weight: 450;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+}
+
+.page-tools > a:hover,
+.page-tools > button:hover {
+  border-color: transparent;
+  background: var(--color-tone-2);
+  color: var(--color-text-heading);
+  text-decoration: none;
+}
+
+@media (pointer: coarse) {
+  .page-tools > a,
+  .page-tools > button {
+    height: 40px;
+  }
 }
 
 .page-tools-icon {
@@ -1225,8 +1362,8 @@ a.sidebar-link-active:hover {
 }
 
 .layout-content h4 {
-  font-size: 1.06rem;
-  font-weight: 500;
+  font-size: 1.12rem;
+  font-weight: 540;
   letter-spacing: -0.008em;
   color: var(--color-text-heading);
   line-height: 1.45;
@@ -1234,19 +1371,14 @@ a.sidebar-link-active:hover {
   margin-bottom: var(--space-2);
 }
 
-/* Scroll margin so anchor links clear the sticky header */
-.layout-content h1,
-.layout-content h2,
-.layout-content h3,
-.layout-content h4 {
-  scroll-margin-top: calc(var(--header-height) + var(--space-6));
-}
+/* Anchor jumps clear the sticky header through html's scroll-padding-top;
+   a scroll-margin here as well would add the offset twice. */
 
 /* Bold text */
 .layout-content strong,
 .layout-content b {
   color: var(--color-text-heading);
-  font-weight: 600;
+  font-weight: 580;
 }
 
 /* Tighter coupling between H1 and first H2 */
@@ -1304,6 +1436,18 @@ a.sidebar-link-active:hover {
   margin-bottom: 0;
 }
 
+/* Package names, hashes and URLs may break rather than push the page sideways */
+.layout-content :is(h1, h2, h3, h4),
+.layout-content article :is(p, li) {
+  overflow-wrap: break-word;
+}
+
+/* Running text keeps a reading measure of about 80 characters; tables, code
+   and figures may use the full column. */
+.layout-content article > :is(p, ul, ol, blockquote) {
+  max-width: 40rem;
+}
+
 /* Lists */
 .layout-content article ul,
 .layout-content article ol {
@@ -1355,6 +1499,11 @@ a.sidebar-link-active:hover {
   font-size: 0.8em;
   text-decoration: none;
   opacity: 0.6;
+}
+
+/* Changelogs link every line to GitHub; the arrows would only repeat */
+.layout-content[data-section="Releases"] article a[target="_blank"]::after {
+  content: none;
 }
 
 /* Code blocks: the night panel, as on hypercerts.org */
@@ -1413,6 +1562,14 @@ html.dark .codeblock {
 
 .codeblock-copy:focus-visible {
   outline-color: #ffffff;
+}
+
+/* The code area scrolls, so it takes focus; draw the ring inside it, where the
+   block's rounded clip can't cut it off */
+.codeblock-pre:focus-visible {
+  outline: 2px solid var(--color-code-property);
+  outline-offset: -2px;
+  border-radius: 0 0 var(--radius-card) var(--radius-card) !important;
 }
 
 .codeblock-pre {
@@ -1497,6 +1654,8 @@ html.dark .codeblock {
   border-radius: var(--radius-sm);
   border: none;
   overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* Don't style code inside pre blocks */
@@ -1508,13 +1667,18 @@ html.dark .codeblock {
   border: none;
 }
 
-/* Tables: mono column labels over hairline rows */
+/* Tables: mono column labels over hairline rows. A table scrolls inside
+   itself when it can't fit, rather than pushing the page sideways. */
 .layout-content table {
-  width: 100%;
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
   margin: var(--space-6) 0 var(--space-8);
   font-size: 0.92rem;
   line-height: 1.55;
+  scrollbar-width: thin;
 }
 
 .layout-content th {
@@ -1543,10 +1707,20 @@ html.dark .codeblock {
   padding-left: 0;
 }
 
-/* Property names stay whole; the description column wraps instead */
+/* Property names stay whole. Long identifiers in the last column may break
+   anywhere, so they don't squeeze the columns before them; the type column
+   keeps room for a type name. */
 .layout-content td:first-child code {
   white-space: nowrap;
   overflow-wrap: normal;
+}
+
+.layout-content td:last-child {
+  overflow-wrap: anywhere;
+}
+
+.layout-content td:nth-child(2):not(:last-child) {
+  min-width: 11.5rem;
 }
 
 .layout-content tr:last-child td {
@@ -1581,16 +1755,26 @@ html.dark .codeblock {
   border-radius: var(--radius-card);
 }
 
-/* ===== Component: Callout ===== */
+/* ===== Component: Callout =====
+ * A quiet tinted note: the tone lives in the fill and the icon, the text
+ * stays body ink, and the edge is a faint line of the tone. */
 .callout {
+  max-width: 46rem;
   margin: var(--space-6) 0;
   border-radius: var(--radius-card) !important;
+  border-color: color-mix(in oklab, currentColor 22%, transparent) !important;
 }
 
 .layout-content .callout p {
   margin: 0;
   font-size: 0.97rem;
   line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+.layout-content .callout .font-hc-strong {
+  font-weight: 500;
+  color: var(--color-text-heading);
 }
 
 .layout-content .callout p + p {
@@ -1610,8 +1794,8 @@ html.dark .codeblock {
 .trust-timeline {
   margin: var(--space-8) 0;
   padding: var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: none;
+  border-radius: var(--radius-card);
   background: var(--color-bg);
 }
 
@@ -1669,7 +1853,7 @@ html.dark .codeblock {
 
 .tt-label-strong {
   fill: var(--color-text-heading);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .layout-content article .trust-timeline-signals,
@@ -1686,13 +1870,13 @@ html.dark .codeblock {
 .trust-timeline-signals .tt-card {
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-subtle);
+  border: none;
+  border-radius: var(--radius-card);
+  background: var(--color-panel);
 }
 
 .trust-timeline-signals .tt-card-attestation {
-  border-color: color-mix(in oklch, var(--color-accent) 35%, var(--color-border));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-accent) 30%, transparent);
 }
 
 .tt-card-header {
@@ -1717,16 +1901,17 @@ html.dark .codeblock {
 
 .tt-card-group {
   color: var(--color-text-secondary);
+  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
 .tt-card-name {
   color: var(--color-text-heading);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
 }
 
@@ -1777,12 +1962,14 @@ html.dark .codeblock {
   }
 }
 
-/* ===== Component: Guide diagrams ===== */
+/* ===== Component: Guide diagrams =====
+ * Drawn on a canvas-toned tile, like the cards; labels follow the site:
+ * mono eyebrows, no bold, small-radius tags for anything not clickable. */
 .guide-diagram {
   margin: var(--space-8) 0;
-  padding: var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  border: none;
+  border-radius: var(--radius-card);
   background: var(--color-bg);
 }
 
@@ -1883,16 +2070,17 @@ html.dark .gd-logo-dark {
 
 .gd-eyebrow {
   fill: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
 .gd-title {
   fill: var(--color-text-heading);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 500;
 }
 
 .gd-title-large {
@@ -1901,12 +2089,12 @@ html.dark .gd-logo-dark {
 
 .gd-text {
   fill: var(--color-text-primary);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-caption {
   fill: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .gd-caption-accent,
@@ -1917,7 +2105,7 @@ html.dark .gd-logo-dark {
 .gd-mono {
   fill: var(--color-text-secondary);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
 }
 
 @media (max-width: 720px) {
@@ -1931,7 +2119,7 @@ html.dark .gd-logo-dark {
 .card-link {
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-5);
   border: none;
@@ -2162,19 +2350,16 @@ html.dark .search-dialog {
 .search-result-snippet mark {
   background: var(--hc-selection-bg);
   color: var(--hc-selection-fg);
-  border-radius: 3px;
-  padding: 0 2px;
-}
-
-/* Mobile close button (hidden by default, shown in mobile media query) */
-.sidebar-close-btn {
-  display: none;
+  border-radius: 2px;
+  padding: 0;
+  box-shadow: 0 0 0 1px var(--hc-selection-bg);
 }
 
 /* ===== Responsive ===== */
 
-/* Tablet: TOC hidden */
-@media (max-width: 1200px) {
+/* The contents list needs room beside a full-width page; below this it hides
+   rather than squeezing the article. */
+@media (max-width: 1320px) {
   .layout-toc {
     display: none;
   }
@@ -2219,6 +2404,10 @@ html.dark .search-dialog {
     background: var(--active-bg);
     color: var(--color-text-title);
   }
+
+  .sidebar-site-link {
+    margin-top: var(--space-2);
+  }
 }
 
 /* Tablet: reduce content padding, narrow sidebar */
@@ -2231,13 +2420,10 @@ html.dark .search-dialog {
     padding-left: var(--space-8);
     padding-right: var(--space-8);
   }
-
-  .page-tools {
-    right: var(--space-8);
-  }
 }
 
-/* Mobile: the navigation becomes a panel that slides in over the page */
+/* Mobile: the navigation opens as a panel under the header, as the menu does
+   on hypercerts.org */
 @media (max-width: 768px) {
   .hamburger-btn {
     display: flex;
@@ -2248,58 +2434,44 @@ html.dark .search-dialog {
   }
 
   .layout-header-inner {
-    padding: 0 var(--space-1) 0 var(--space-1);
+    padding: 0 var(--space-1) 0 var(--space-4);
+    gap: var(--space-2);
+  }
+
+  .header-end {
+    gap: 0;
   }
 
   .sidebar {
     position: fixed;
     top: calc(var(--header-height) + var(--gutter));
     left: var(--gutter);
+    right: var(--gutter);
     bottom: var(--gutter);
     height: auto;
-    width: min(86vw, 340px);
+    width: auto;
     min-width: 0;
     z-index: 90;
-    transform: translateX(calc(-100% - 2 * var(--gutter)));
-    transition: transform 0.3s var(--ease-soft), visibility 0.3s;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.2s ease, transform 0.25s var(--ease-soft), visibility 0.25s;
     visibility: hidden;
-    box-shadow: none;
+    box-shadow: 0 0 0 1px rgba(18, 18, 17, 0.06), 0 20px 60px -20px rgba(0, 0, 0, 0.3);
   }
 
   .sidebar-open {
-    transform: translateX(0);
+    opacity: 1;
+    transform: none;
     visibility: visible;
-    box-shadow: 0 0 0 1px rgba(18, 18, 17, 0.06), 0 30px 80px -30px rgba(11, 59, 46, 0.5);
+  }
+
+  /* The page behind holds still while the navigation is open */
+  html:has(.sidebar-open) {
+    overflow: hidden;
   }
 
   .sidebar-collapse-btn {
     display: none;
-  }
-
-  .sidebar-close-btn {
-    display: flex;
-    position: absolute;
-    top: var(--space-3);
-    right: var(--space-3);
-    z-index: 5;
-    width: 40px;
-    height: 40px;
-    align-items: center;
-    justify-content: center;
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--color-text-secondary);
-    border-radius: 999px;
-  }
-
-  .sidebar-close-btn:hover {
-    background: var(--color-tone);
-    color: var(--color-text-title);
-  }
-
-  .sidebar-section-switcher {
-    padding-right: calc(var(--space-2) + 44px);
   }
 
   .sidebar-overlay {
@@ -2317,19 +2489,12 @@ html.dark .search-dialog {
 
   /* Page tools sit under the breadcrumbs on small screens */
   .page-tools {
-    position: static;
-    justify-content: flex-start;
-    margin: 0 0 var(--space-2);
+    margin-left: 0;
   }
 
-  .breadcrumbs {
-    padding-right: 0;
-  }
-
-  /* Tables scroll horizontally on mobile */
-  .layout-content table {
-    display: block;
-    overflow-x: auto;
+  /* Tables keep a readable description column and scroll sideways instead */
+  .layout-content td:last-child {
+    min-width: 15rem;
   }
 
   /* Increase touch targets for mobile */
@@ -2338,6 +2503,10 @@ html.dark .search-dialog {
     min-height: 44px;
     display: flex;
     align-items: center;
+  }
+
+  .sidebar-section-switcher-link {
+    padding: 11px 10px;
   }
 
   /* Typography scaling for mobile */
@@ -2369,16 +2538,10 @@ html.dark .search-dialog {
     text-align: left;
   }
 
-  /* Compact breadcrumbs on mobile */
-  .breadcrumbs {
-    margin-bottom: var(--space-3);
-  }
-
+  /* Breadcrumbs wrap, so the current page always shows */
   .breadcrumbs ol {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    white-space: nowrap;
+    flex-wrap: wrap;
+    row-gap: 2px;
   }
 
   .card-grid {
@@ -2408,6 +2571,21 @@ html.dark .search-dialog {
   }
 }
 
+/* Very narrow screens: the Docs badge gives way to the header buttons */
+@media (max-width: 360px) {
+  .layout-logo-badge {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar-content,
+  .hamburger-icon span {
+    transition: none !important;
+  }
+}
+
 /* ===== Documentation landing page =====
  * The hypercerts.org home pattern: a statement panel beside a gradient
  * panel, then one panel per section. */
@@ -2433,7 +2611,9 @@ html.dark .search-dialog {
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: var(--gutter);
   margin-bottom: var(--gutter);
-  min-height: min(calc(100svh - var(--header-height) - var(--gutter) * 2), 760px);
+  /* A docs landing gets people to the sections quickly: the first cards
+     show above the fold at common laptop heights */
+  min-height: min(calc(100svh - var(--header-height) - var(--gutter) * 2), 580px);
 }
 
 .docs-hero-content {
@@ -2466,7 +2646,7 @@ html.dark .search-dialog {
 
 .docs-landing .docs-hero-heading {
   margin: auto 0 var(--space-6);
-  padding-top: var(--space-16);
+  padding-top: var(--space-12);
   font-family: var(--font-display);
   font-size: clamp(2.6rem, 5.2vw, 5.2rem);
   font-weight: 420;
@@ -2543,15 +2723,42 @@ html.dark .search-dialog {
   }
 }
 
+/* The seal as the website draws it on a gradient panel: large, ghosted,
+   turning very slowly */
 .docs-hero-mark {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(120px, 34%, 220px);
+  width: 78%;
+  max-width: 520px;
   height: auto;
   border-radius: 0;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 24px 40px rgba(6, 42, 32, 0.35));
+  translate: -50% -50%;
+  opacity: 0.16;
+  animation: docs-seal-spin 140s linear infinite;
+}
+
+@keyframes docs-seal-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Dark mode: the website's night field instead of the bright canopy */
+html.dark .docs-hero-field {
+  background: linear-gradient(165deg, #2d8a6a 0%, #17624d 40%, #0f2a22 75%, #070b09 100%);
+}
+
+html.dark .docs-hero-field::before {
+  background:
+    radial-gradient(38% 34% at 72% 22%, #2d8a6a 0%, rgba(45, 138, 106, 0) 70%),
+    radial-gradient(42% 40% at 24% 38%, #17624d 0%, rgba(23, 98, 77, 0) 72%),
+    radial-gradient(50% 46% at 64% 70%, #0f2a22 0%, rgba(15, 42, 34, 0) 72%),
+    radial-gradient(46% 40% at 20% 88%, #070b09 0%, rgba(7, 11, 9, 0) 72%);
+}
+
+html.dark .docs-hero-mark {
+  opacity: 0.12;
 }
 
 /* One panel per section */
@@ -2566,16 +2773,27 @@ html.dark .search-dialog {
   align-items: start;
 }
 
-.docs-section-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: var(--space-6);
-  border-radius: 14px;
-  background: var(--hc-surface-tint);
-  color: var(--color-accent);
+/* Sections open with a mono index, as on hypercerts.org */
+.docs-landing article {
+  counter-reset: docs-section;
+}
+
+.docs-section {
+  counter-increment: docs-section;
+}
+
+.docs-section-index {
+  display: block;
+  margin-bottom: var(--space-5);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+}
+
+.docs-section-index::before {
+  content: counter(docs-section, decimal-leading-zero);
 }
 
 .docs-section h2 {
@@ -2626,7 +2844,7 @@ html.dark .search-dialog {
   align-items: flex-start;
   padding: var(--space-5) var(--space-6);
   border-radius: var(--radius-card);
-  min-height: 124px;
+  min-height: 100px;
   background: var(--color-bg);
   transition: background var(--transition-normal);
 }
@@ -2734,15 +2952,13 @@ html.dark .search-dialog {
 @media (max-width: 1099px) {
   .landing-section-nav {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-1);
+    gap: 6px;
     padding: var(--gutter) var(--gutter) 0;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 
   .landing-section-nav .header-nav-link {
-    flex-shrink: 0;
     white-space: nowrap;
     background: var(--color-panel);
     padding: 8px 16px;
@@ -2761,16 +2977,8 @@ html.dark .search-dialog {
     min-height: 260px;
   }
 
-  .docs-section {
-    gap: var(--space-8);
-  }
-}
-
-@media (max-width: 768px) {
-  .docs-landing .docs-hero-heading {
-    padding-top: var(--space-12);
-  }
-
+  /* One column per section: the intro over its links, so the cards and the
+     releases table keep their width */
   .docs-section {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
@@ -2778,31 +2986,29 @@ html.dark .search-dialog {
 
   .docs-section-intro {
     display: grid;
-    grid-template-columns: 48px minmax(0, 1fr);
-    column-gap: var(--space-4);
-    align-items: center;
-  }
-
-  .docs-section-icon {
-    margin: 0;
-  }
-
-  .docs-section h2 {
-    margin: 0;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .docs-section-intro > p {
-    grid-column: 1 / -1;
-    margin-top: var(--space-3);
+    max-width: 48ch;
+  }
+}
+
+@media (max-width: 768px) {
+  .docs-landing .docs-hero-heading {
+    padding-top: var(--space-10);
+  }
+
+  .docs-section-index {
+    margin-bottom: var(--space-3);
+  }
+
+  .docs-section-intro > p {
     max-width: none;
   }
 }
 
 @media (max-width: 480px) {
-  .layout-header-landing .header-icon-link {
-    display: none;
-  }
-
   .docs-section .card-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2819,7 +3025,67 @@ html.dark .search-dialog {
     transition: none;
   }
 
-  .docs-hero-field::before {
+  .docs-hero-field::before,
+  .docs-hero-mark {
     animation: none;
+  }
+}
+
+/* ===== Print =====
+ * A printed page is the article: no header, navigation, contents or tools. */
+@media print {
+  .layout-header,
+  .landing-section-nav,
+  .sidebar,
+  .sidebar-overlay,
+  .layout-toc,
+  .page-tools,
+  .pagination,
+  .skip-to-content,
+  .codeblock-copy,
+  .heading-anchor {
+    display: none !important;
+  }
+
+  body,
+  .layout-container {
+    background: #fff;
+  }
+
+  .layout-container {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .layout-content {
+    max-width: none;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .layout-content article,
+  .layout-content article > :is(p, ul, ol, blockquote) {
+    max-width: none;
+  }
+
+  .layout-content table {
+    display: table;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .codeblock,
+  .layout-content pre:not(.codeblock-pre) {
+    break-inside: avoid;
+  }
+
+  .codeblock-pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .layout-content article a[target="_blank"]:not(.card-link)::after {
+    content: none;
   }
 }

@@ -106,7 +106,12 @@ export function CodeBlock({ content, language, children }) {
       </div>
       <Highlight theme={codeTheme} code={code} language={language || 'text'}>
         {({ tokens, getLineProps, getTokenProps }) => (
-          <pre className="codeblock-pre">
+          <pre
+            className="codeblock-pre"
+            tabIndex={0}
+            role="region"
+            aria-label={label ? `${label} code` : 'Code'}
+          >
             <code>
               {tokens.map((line, i) => {
                 const { key: lineKey, ...lineProps } = getLineProps({ line, key: i });

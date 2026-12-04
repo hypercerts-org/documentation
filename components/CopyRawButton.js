@@ -56,7 +56,7 @@ export function CopyRawButton() {
 
   return (
     <div className="page-tools" aria-label="Page tools">
-      <Button variant="secondary" size="sm" onClick={handleCopy} disabled={isCopying}>
+      <Button variant="secondary" size="sm" onClick={handleCopy} disabled={isCopying} title="Copy this page as Markdown">
         <svg
           className="page-tools-icon"
           width="14"
@@ -70,7 +70,7 @@ export function CopyRawButton() {
         </svg>
         <span>{isCopying ? 'Copying...' : copied ? 'Copied' : copyError ? 'Copy failed' : 'Copy raw'}</span>
       </Button>
-      <Button variant="secondary" size="sm" href={rawUrl} target="_blank" rel="noopener noreferrer">
+      <Button variant="secondary" size="sm" href={rawUrl} target="_blank" rel="noopener noreferrer" title="Open this page as Markdown">
         <svg
           className="page-tools-icon"
           width="14"

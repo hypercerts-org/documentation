@@ -22,7 +22,7 @@ export function DocsHero({ eyebrow, title, turn, children }) {
         <div className="docs-hero-standfirst">{children}</div>
       </div>
       <div className="docs-hero-field" aria-hidden="true">
-        <img className="docs-hero-mark" src="/images/brand/hero-mark.svg" alt="" width="340" height="340" />
+        <img className="docs-hero-mark" src="/images/brand/seal-ghost.svg" alt="" width="280" height="280" />
       </div>
     </header>
   );

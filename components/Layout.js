@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -35,6 +35,8 @@ export default function Layout({ children, frontmatter }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const searchReturnRef = useRef(null);
   const router = useRouter();
   const currentPath = router.asPath.split('#')[0].split('?')[0];
   const isLanding = currentPath === '/';
@@ -84,12 +86,41 @@ export default function Layout({ children, frontmatter }) {
     const handler = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        setSearchOpen(prev => !prev);
+        setSearchOpen(prev => {
+          if (!prev) searchReturnRef.current = document.activeElement;
+          return !prev;
+        });
       }
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
   }, []);
+
+  // The mobile navigation closes on Escape and hands focus back to its button.
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const handler = (e) => {
+      if (e.key === 'Escape') {
+        setSidebarOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [sidebarOpen]);
+
+  const openSearch = (e) => {
+    searchReturnRef.current = e?.currentTarget || document.activeElement;
+    setSearchOpen(true);
+  };
+
+  const closeSearch = () => {
+    setSearchOpen(false);
+    const el = searchReturnRef.current;
+    if (el && typeof el.focus === 'function' && el !== document.body) {
+      requestAnimationFrame(() => el.focus());
+    }
+  };
 
   const toggleCollapsed = () => {
     const next = !sidebarCollapsed;
@@ -143,22 +174,6 @@ export default function Layout({ children, frontmatter }) {
         <a href="#main-content" className="skip-to-content">Skip to content</a>
         <div className="layout-header-inner">
           <div className="header-start">
-          {!isLanding && (
-            <button
-              className="hamburger-btn"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              aria-label="Toggle navigation"
-            >
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path
-                  d="M3 5h14M3 10h14M3 15h14"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-          )}
           <Link href="/" className="layout-logo">
             <img
               src="/images/brand/logo-horizontal.svg"
@@ -183,7 +198,7 @@ export default function Layout({ children, frontmatter }) {
           <div className="header-end">
           <button
             className="search-icon-btn"
-            onClick={() => setSearchOpen(true)}
+            onClick={openSearch}
             type="button"
             aria-label="Search"
           >
@@ -193,7 +208,7 @@ export default function Layout({ children, frontmatter }) {
           </button>
           <button
             className="search-pill"
-            onClick={() => setSearchOpen(true)}
+            onClick={openSearch}
             type="button"
           >
             <svg className="search-pill-icon" viewBox="0 0 20 20" fill="none" width="16" height="16">
@@ -205,6 +220,7 @@ export default function Layout({ children, frontmatter }) {
           <ThemeToggle />
           <a href="https://hypercerts.org" className="header-site-link">
             hypercerts.org
+            <span className="header-site-link-arrow" aria-hidden="true">↗</span>
           </a>
           <a
             href="https://github.com/hypercerts-org"
@@ -217,6 +233,22 @@ export default function Layout({ children, frontmatter }) {
               <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
             </svg>
           </a>
+          {!isLanding && (
+            <button
+              ref={menuButtonRef}
+              className={`hamburger-btn${sidebarOpen ? ' hamburger-btn-open' : ''}`}
+              onClick={() => setSidebarOpen((open) => !open)}
+              type="button"
+              aria-expanded={sidebarOpen}
+              aria-controls="docs-sidebar"
+              aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+            >
+              <span className="hamburger-icon" aria-hidden="true">
+                <span />
+                <span />
+              </span>
+            </button>
+          )}
           </div>
         </div>
       </header>
@@ -237,12 +269,17 @@ export default function Layout({ children, frontmatter }) {
           />
         )}
 
-        <main className={`layout-content${isLanding ? ' docs-landing' : ''}`} id="main-content">
+        <main
+          className={`layout-content${isLanding ? ' docs-landing' : ''}`}
+          id="main-content"
+          data-section={currentSection || undefined}
+          inert={sidebarOpen || undefined}
+        >
           {!isLanding && (
-            <>
+            <div className="page-head">
               <Breadcrumbs />
               {frontmatter && <CopyRawButton />}
-            </>
+            </div>
           )}
           {/* Mounted on the landing page too, so it can remove the line it appended on the page before */}
           <LastUpdated hidden={isLanding} />
@@ -272,12 +309,12 @@ export default function Layout({ children, frontmatter }) {
         </main>
 
         {!isLanding && (
-          <aside className="layout-toc">
+          <aside className="layout-toc" inert={sidebarOpen || undefined}>
             <TableOfContents />
           </aside>
         )}
       </div>
-      <SearchDialog isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchDialog isOpen={searchOpen} onClose={closeSearch} />
     </>
   );
 }

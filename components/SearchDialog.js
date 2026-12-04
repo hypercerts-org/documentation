@@ -37,6 +37,7 @@ export function SearchDialog({ isOpen, onClose }) {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState([]);
   const inputRef = useRef(null);
+  const dialogRef = useRef(null);
   const itemRefs = useRef([]);
   const router = useRouter();
   const debounceTimerRef = useRef(null);
@@ -157,11 +158,11 @@ export function SearchDialog({ isOpen, onClose }) {
   // Flat list of results for keyboard navigation (same order as rendered)
   const flatResults = Object.values(groupedResults).flat();
 
-  // Reset selectedIndex when query changes
+  // Select the first result whenever a new set of results arrives, so Enter
+  // visibly opens what is highlighted.
   useEffect(() => {
-    setSelectedIndex(flatResults.length > 0 ? 0 : -1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trimmedQuery]);
+    setSelectedIndex(results.length > 0 ? 0 : -1);
+  }, [results]);
 
   // Scroll selected item into view
   useEffect(() => {
@@ -179,11 +180,32 @@ export function SearchDialog({ isOpen, onClose }) {
     }
   }, [isOpen]);
 
-  // Close on Escape
+  // Close on Escape; keep Tab inside the dialog while it is open.
   useEffect(() => {
     if (!isOpen) return;
     const handler = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll('input, button, a[href], [tabindex]:not([tabindex="-1"])')
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        } else if (!dialogRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
@@ -226,15 +248,23 @@ export function SearchDialog({ isOpen, onClose }) {
 
   return (
     <div className="search-overlay" onClick={onClose}>
-      <div className="search-dialog" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={dialogRef}
+        className="search-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search documentation"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="search-input-wrapper">
-          <svg className="search-input-icon" viewBox="0 0 20 20" fill="none" width="20" height="20">
+          <svg className="search-input-icon" viewBox="0 0 20 20" fill="none" width="20" height="20" aria-hidden="true">
             <path d="M12.01 12a4.25 4.25 0 1 0-6.02-6 4.25 4.25 0 0 0 6.02 6Zm0 0 3.24 3.25" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
           </svg>
           <input
             ref={inputRef}
             className="search-input"
             type="text"
+            aria-label="Search documentation"
             placeholder="Search documentation..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -253,6 +283,11 @@ export function SearchDialog({ isOpen, onClose }) {
           />
           <kbd className="search-input-kbd">ESC</kbd>
         </div>
+        <p className="visually-hidden" aria-live="polite">
+          {hasQuery && !loading
+            ? `${flatResults.length} ${flatResults.length === 1 ? 'result' : 'results'}`
+            : ''}
+        </p>
         <div className="search-results">
           {loading ? (
             /* Loading state */

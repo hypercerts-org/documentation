@@ -116,11 +116,18 @@ export function Sidebar({ isOpen, onClose, collapsed, onToggleCollapse }) {
       {isOpen && (
         <div className="sidebar-overlay" onClick={onClose} />
       )}
-      <nav className={`sidebar${isOpen ? ' sidebar-open' : ''}${collapsed ? ' sidebar-collapsed' : ''}`}>
+      <nav
+        id="docs-sidebar"
+        aria-label="Documentation"
+        className={`sidebar${isOpen ? ' sidebar-open' : ''}${collapsed ? ' sidebar-collapsed' : ''}`}
+      >
         {/* Toggle button — always in the sidebar */}
         <button
           className="sidebar-collapse-btn"
           onClick={onToggleCollapse}
+          type="button"
+          aria-expanded={!collapsed}
+          aria-controls="docs-sidebar-content"
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
@@ -139,21 +146,8 @@ export function Sidebar({ isOpen, onClose, collapsed, onToggleCollapse }) {
           </svg>
         </button>
 
-        {/* Mobile close button — shown only when drawer is open */}
-        {isOpen && (
-          <button
-            className="sidebar-close-btn"
-            onClick={onClose}
-            aria-label="Close navigation"
-          >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-          </button>
-        )}
-
         {/* Nav content — hidden when collapsed */}
-        <div className="sidebar-content">
+        <div className="sidebar-content" id="docs-sidebar-content">
           <div className="sidebar-section-switcher">
             <span className="sidebar-section-switcher-title">Sections</span>
             {navigation.map((section) => {
@@ -171,6 +165,10 @@ export function Sidebar({ isOpen, onClose, collapsed, onToggleCollapse }) {
                 </Link>
               );
             })}
+            <a href="https://hypercerts.org" className="sidebar-section-switcher-link sidebar-site-link">
+              hypercerts.org
+              <span aria-hidden="true"> ↗</span>
+            </a>
           </div>
           <ul className="sidebar-nav">
             {visibleNavigation.map((item, i) => (

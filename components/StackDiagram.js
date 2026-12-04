@@ -13,13 +13,13 @@ function Node({ x, y, w, h = 56, title, role, accent = false }) {
 
 /** A connector with an arrowhead and an optional label pill at its midpoint. */
 function Edge({ d, label, labelX, labelY, write = false }) {
-  const width = label ? label.length * 6.2 + 16 : 0;
+  const width = label ? label.length * 6.8 + 18 : 0;
   return (
     <g>
       <path className={write ? 'gd-flow gd-flow-accent' : 'gd-flow'} d={d} markerEnd={`url(#stack-arrow${write ? '-accent' : ''})`} />
       {label && (
         <>
-          <rect className="gd-pill" x={labelX - width / 2} y={labelY - 10} width={width} height="20" rx="10" />
+          <rect className="gd-pill" x={labelX - width / 2} y={labelY - 10} width={width} height="20" rx="6" />
           <text className={`gd-caption${write ? ' gd-caption-accent' : ''}`} x={labelX} y={labelY + 4} textAnchor="middle">{label}</text>
         </>
       )}

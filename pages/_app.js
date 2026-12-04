@@ -21,7 +21,7 @@ import { ReleaseDate } from '../components/ReleaseDate';
 import { Geist_Mono, Instrument_Sans } from 'next/font/google';
 
 // The same two families and settings as hypercerts.org.
-const instrument = Instrument_Sans({ subsets: ['latin'], axes: ['wdth'], display: 'swap' });
+const instrument = Instrument_Sans({ subsets: ['latin'], display: 'swap' });
 const geistMono = Geist_Mono({ subsets: ['latin'], display: 'swap' });
 
 const components = {

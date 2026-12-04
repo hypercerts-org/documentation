@@ -16,7 +16,7 @@ const RECORDS = [
 ];
 
 /** Approximate pill width for a short relation label at 11px. */
-const pillWidth = (label) => label.length * 6.4 + 16;
+const pillWidth = (label) => label.length * 7 + 18;
 
 /**
  * Connect a record card to the activity card.
@@ -68,7 +68,7 @@ export function SharedLanguageDiagram() {
             return (
               <g key={record.title}>
                 <path className="gd-flow gd-flow-accent" d={line.d} markerEnd="url(#sld-arrow)" />
-                <rect className="gd-pill" x={line.midX - pillWidth(record.relation) / 2} y={line.midY - 10} width={pillWidth(record.relation)} height="20" rx="10" />
+                <rect className="gd-pill" x={line.midX - pillWidth(record.relation) / 2} y={line.midY - 10} width={pillWidth(record.relation)} height="20" rx="6" />
                 <text className="gd-caption gd-caption-accent" x={line.midX} y={line.midY + 4} textAnchor="middle">{record.relation}</text>
               </g>
             );

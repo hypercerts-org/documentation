@@ -94,9 +94,9 @@ export function AccountRecordsDiagram() {
           <path className="gd-link" d={`M${CHIP_X} ${receiptY} C ${REPO_X - 14} ${receiptY}, ${REPO_X - 14} ${ACTIVITY_Y - 4}, ${CHIP_X - 1} ${ACTIVITY_Y - 4}`} markerEnd="url(#ard-arrow-accent)" />
           <text className="gd-caption gd-caption-accent" x="8" y={(ACTIVITY_Y + evaluationY) / 2 + 14} transform={`rotate(-90 8 ${(ACTIVITY_Y + evaluationY) / 2 + 14})`} textAnchor="middle">links</text>
 
-          <rect className="gd-node" x="348" y="140" width="120" height="38" rx="19" />
+          <rect className="gd-node" x="348" y="140" width="120" height="38" rx="8" />
           <text className="gd-title" x="408" y="164" textAnchor="middle">Relay</text>
-          <rect className="gd-node" x="348" y="214" width="120" height="38" rx="19" />
+          <rect className="gd-node" x="348" y="214" width="120" height="38" rx="8" />
           <text className="gd-title" x="408" y="238" textAnchor="middle">Indexer</text>
           <path className="gd-flow" d="M408 178 V212" markerEnd="url(#ard-arrow)" />
 
