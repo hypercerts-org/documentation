@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -37,6 +37,7 @@ export default function Layout({ children, frontmatter }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const menuButtonRef = useRef(null);
   const searchReturnRef = useRef(null);
+  const searchOpenRef = useRef(false);
   const router = useRouter();
   const currentPath = router.asPath.split('#')[0].split('?')[0];
   const isLanding = currentPath === '/';
@@ -83,24 +84,45 @@ export default function Layout({ children, frontmatter }) {
   }, [currentPath]);
 
   useEffect(() => {
+    searchOpenRef.current = searchOpen;
+  }, [searchOpen]);
+
+  // Closing search, by any route, hands focus back to whatever opened it.
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+    const el = searchReturnRef.current;
+    if (el && typeof el.focus === 'function' && el !== document.body) {
+      requestAnimationFrame(() => el.focus());
+    }
+  }, []);
+
+  const openSearch = (e) => {
+    searchReturnRef.current = e?.currentTarget || document.activeElement;
+    setSearchOpen(true);
+  };
+
+  useEffect(() => {
     const handler = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        setSearchOpen(prev => {
-          if (!prev) searchReturnRef.current = document.activeElement;
-          return !prev;
-        });
+        if (searchOpenRef.current) {
+          closeSearch();
+        } else {
+          searchReturnRef.current = document.activeElement;
+          setSearchOpen(true);
+        }
       }
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
-  }, []);
+  }, [closeSearch]);
 
   // The mobile navigation closes on Escape and hands focus back to its button.
+  // While search is open over it, Escape belongs to search.
   useEffect(() => {
     if (!sidebarOpen) return;
     const handler = (e) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !searchOpenRef.current) {
         setSidebarOpen(false);
         menuButtonRef.current?.focus();
       }
@@ -109,18 +131,49 @@ export default function Layout({ children, frontmatter }) {
     return () => document.removeEventListener('keydown', handler);
   }, [sidebarOpen]);
 
-  const openSearch = (e) => {
-    searchReturnRef.current = e?.currentTarget || document.activeElement;
-    setSearchOpen(true);
-  };
+  // The mobile navigation only exists on small screens: if the screen grows
+  // past that (a rotation, a resize), close it so the page isn't left inert.
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 769px)');
+    const onChange = (e) => {
+      if (e.matches) setSidebarOpen(false);
+    };
+    wide.addEventListener('change', onChange);
+    return () => wide.removeEventListener('change', onChange);
+  }, []);
 
-  const closeSearch = () => {
-    setSearchOpen(false);
-    const el = searchReturnRef.current;
-    if (el && typeof el.focus === 'function' && el !== document.body) {
-      requestAnimationFrame(() => el.focus());
-    }
-  };
+  // Code, tables and diagrams that scroll sideways become focusable regions,
+  // so keyboard users can scroll them in every browser; ones that fit stay
+  // out of the tab order.
+  useEffect(() => {
+    const main = document.getElementById('main-content');
+    if (!main) return;
+    const nameOf = (el) => {
+      if (el.matches('.codeblock-pre')) return el.dataset.label || 'Code';
+      if (el.matches('.table-scroll')) {
+        const heads = Array.from(el.querySelectorAll('th')).map((th) => th.textContent.trim()).filter(Boolean);
+        return heads.length ? `Table: ${heads.join(', ')}` : 'Table';
+      }
+      return 'Diagram';
+    };
+    const update = () => {
+      main.querySelectorAll('.codeblock-pre, .table-scroll, .guide-diagram-scroll').forEach((el) => {
+        if (el.scrollWidth > el.clientWidth + 1) {
+          el.tabIndex = 0;
+          el.setAttribute('role', 'region');
+          el.setAttribute('aria-label', nameOf(el));
+        } else {
+          el.removeAttribute('tabindex');
+          el.removeAttribute('role');
+          el.removeAttribute('aria-label');
+        }
+      });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(main);
+    return () => observer.disconnect();
+  }, [currentPath]);
 
   const toggleCollapsed = () => {
     const next = !sidebarCollapsed;

@@ -63,7 +63,7 @@ export function StackDiagram() {
 
           {/* Account side: signing in and writing */}
           <Node x={16} y={150} w={150} title="Entryway" role="signs users in" />
-          <Node x={186} y={150} w={150} title="Certified Group Service" role="group accounts" />
+          <Node x={178} y={150} w={166} title="Certified Group Service" role="group accounts" />
           <Edge d="M46 90 V148" write />
           <Edge d="M236 90 C 236 126, 130 112, 130 148" label="sign in" labelX={96} labelY={119} write />
           <Edge d="M300 90 V148" label="act for a group" labelX={300} labelY={119} write />
@@ -82,7 +82,7 @@ export function StackDiagram() {
           <Edge d="M639 254 C 639 232, 540 232, 540 210" />
 
           {/* Where records live */}
-          <text className="gd-eyebrow" x="16" y="456">Where records live: PDSs</text>
+          <text className="gd-eyebrow" x="16" y="456">Where records live: PDS<tspan className="gd-keep-case">s</tspan></text>
           <Node x={16} y={380} w={260} title="Certified PDSs" role="hosted by the Foundation" accent />
           <Node x={296} y={380} w={190} title="Independent PDS" role="any AT Protocol host" />
           <Edge d="M91 212 V376" label="users write" labelX={91} labelY={296} write />

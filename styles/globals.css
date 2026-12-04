@@ -824,7 +824,8 @@ html.dark .theme-toggle-moon {
   font-size: 0.85em;
 }
 
-@media (min-width: 1280px) {
+/* Only where the bar has room beside the section links and search */
+@media (min-width: 1400px) {
   .header-site-link {
     display: inline-flex;
   }
@@ -869,11 +870,14 @@ html.dark .theme-toggle-moon {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-6);
+  max-width: var(--content-max-width);
   margin-bottom: var(--space-4);
 }
 
+/* The trail takes the free space, which keeps the tools at the right on a
+   shared row and lets them start at the left once they wrap */
 .breadcrumbs {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -888,14 +892,20 @@ html.dark .theme-toggle-moon {
   font-weight: 400;
 }
 
-.breadcrumbs a,
 .breadcrumbs span:not([aria-current]) {
   color: var(--color-text-secondary);
+}
+
+.breadcrumbs a {
+  color: var(--color-text-primary);
   text-decoration: none;
 }
 
 .breadcrumbs a:hover {
   color: var(--color-text-heading);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 .breadcrumbs [aria-current] {
@@ -1162,6 +1172,11 @@ a.sidebar-link-active:hover {
 
 .toc::before {
   content: "On this page";
+  position: sticky;
+  top: calc(-1 * var(--space-8));
+  z-index: 1;
+  padding: var(--space-2) 0;
+  background: var(--color-bg);
   display: block;
   margin: 0 0 var(--space-3) var(--space-4);
   font-family: var(--font-mono);
@@ -1228,7 +1243,11 @@ a.sidebar-link-active:hover {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0 0 0 auto;
+  margin: 0;
+}
+
+.page-head > .page-tools:only-child {
+  margin-left: auto;
 }
 
 /* The website's soft button: a tone fill, no outline */
@@ -1264,7 +1283,7 @@ a.sidebar-link-active:hover {
   flex-shrink: 0;
 }
 
-.last-updated {
+.layout-content .last-updated {
   max-width: var(--content-max-width);
   margin-top: var(--space-12);
   padding-top: var(--space-4);
@@ -1717,6 +1736,28 @@ html.dark .codeblock {
 
 .layout-content td:last-child {
   overflow-wrap: anywhere;
+  min-width: 12rem;
+}
+
+/* Markdown tables come wrapped in a scroller: the table spans the column and
+   only scrolls when it can't fit */
+.table-scroll {
+  margin: var(--space-6) 0 var(--space-8);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.layout-content .table-scroll > table {
+  display: table;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow: visible;
+}
+
+.table-scroll:focus-visible,
+.guide-diagram-scroll:focus-visible {
+  outline-offset: 2px;
 }
 
 .layout-content td:nth-child(2):not(:last-child) {
@@ -1759,7 +1800,7 @@ html.dark .codeblock {
  * A quiet tinted note: the tone lives in the fill and the icon, the text
  * stays body ink, and the edge is a faint line of the tone. */
 .callout {
-  max-width: 46rem;
+  max-width: 40rem;
   margin: var(--space-6) 0;
   border-radius: var(--radius-card) !important;
   border-color: color-mix(in oklab, currentColor 22%, transparent) !important;
@@ -2077,6 +2118,10 @@ html.dark .gd-logo-dark {
   text-transform: uppercase;
 }
 
+.gd-keep-case {
+  text-transform: none;
+}
+
 .gd-title {
   fill: var(--color-text-heading);
   font-size: 13.5px;
@@ -2231,6 +2276,10 @@ html.dark .search-dialog {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 30px 80px -30px rgba(0, 0, 0, 0.8);
 }
 
+.search-input-wrapper:focus-within {
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
 .search-input-wrapper {
   display: flex;
   align-items: center;
@@ -2357,9 +2406,21 @@ html.dark .search-dialog {
 
 /* ===== Responsive ===== */
 
-/* The contents list needs room beside a full-width page; below this it hides
-   rather than squeezing the article. */
-@media (max-width: 1320px) {
+/* Common laptop widths: a narrower contents list and a little less page
+   padding, so the article keeps its reading measure */
+@media (min-width: 1240px) and (max-width: 1320px) {
+  :root {
+    --toc-width: 200px;
+  }
+
+  .layout-content {
+    padding-left: 44px;
+    padding-right: 44px;
+  }
+}
+
+/* Below that the contents list hides rather than squeezing the article */
+@media (max-width: 1239px) {
   .layout-toc {
     display: none;
   }
@@ -2538,10 +2599,11 @@ html.dark .search-dialog {
     text-align: left;
   }
 
-  /* Breadcrumbs wrap, so the current page always shows */
+  /* Breadcrumbs wrap, so the current page always shows; rows keep enough
+     space between them for touch */
   .breadcrumbs ol {
     flex-wrap: wrap;
-    row-gap: 2px;
+    row-gap: 8px;
   }
 
   .card-grid {
@@ -2571,10 +2633,31 @@ html.dark .search-dialog {
   }
 }
 
-/* Very narrow screens: the Docs badge gives way to the header buttons */
-@media (max-width: 360px) {
+/* Narrow phones: the Docs badge gives way to the header buttons */
+@media (max-width: 389px) {
   .layout-logo-badge {
     display: none;
+  }
+}
+
+/* The narrowest phones: header buttons at 40px so all four fit the bar */
+@media (max-width: 340px) {
+  .layout-header-inner {
+    padding-left: var(--space-3);
+  }
+
+  .layout-logo-icon {
+    height: 20px;
+  }
+
+  .hamburger-btn,
+  .theme-toggle,
+  .header-icon-link,
+  .search-icon-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
   }
 }
 
@@ -2725,7 +2808,7 @@ html.dark .search-dialog {
 
 /* The seal as the website draws it on a gradient panel: large, ghosted,
    turning very slowly */
-.docs-hero-mark {
+.layout-content .docs-hero-mark {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -2757,7 +2840,7 @@ html.dark .docs-hero-field::before {
     radial-gradient(46% 40% at 20% 88%, #070b09 0%, rgba(7, 11, 9, 0) 72%);
 }
 
-html.dark .docs-hero-mark {
+html.dark .layout-content .docs-hero-mark {
   opacity: 0.12;
 }
 
@@ -2921,7 +3004,9 @@ html.dark .docs-hero-mark {
 
 .docs-section-table .release-badge {
   justify-self: start;
+  align-self: baseline;
   margin: 0;
+  padding-inline: 0 !important;
 }
 
 .docs-section-table .card-link-desc p {
@@ -2975,6 +3060,10 @@ html.dark .docs-hero-mark {
 
   .docs-hero-field {
     min-height: 260px;
+  }
+
+  .layout-content .docs-hero-mark {
+    width: min(78%, 340px);
   }
 
   /* One column per section: the intro over its links, so the cards and the
@@ -3073,6 +3162,24 @@ html.dark .docs-hero-mark {
     display: table;
     width: 100%;
     overflow: visible;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+
+  .layout-content td:first-child code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .docs-hero-field {
+    display: none !important;
+  }
+
+  .docs-hero {
+    display: block;
+    min-height: 0;
   }
 
   .codeblock,

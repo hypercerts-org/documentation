@@ -91,19 +91,18 @@ export function TableOfContents() {
     };
   }, [headings, updateActiveHeading]);
 
-  // Keep the active entry visible inside the list on long pages.
+  // On long pages, keep the active entry about a third of the way down the
+  // list, so what comes next stays in view.
   useEffect(() => {
     const nav = navRef.current;
-    if (!nav || !activeId) return;
+    if (!nav || !activeId || nav.scrollHeight <= nav.clientHeight) return;
     const item = nav.querySelector(".toc-item-active");
     if (!item) return;
     const navBox = nav.getBoundingClientRect();
     const itemBox = item.getBoundingClientRect();
-    const margin = 48;
-    if (itemBox.top < navBox.top + margin) {
-      nav.scrollTop -= navBox.top + margin - itemBox.top;
-    } else if (itemBox.bottom > navBox.bottom - margin) {
-      nav.scrollTop += itemBox.bottom - (navBox.bottom - margin);
+    const margin = 56;
+    if (itemBox.top < navBox.top + margin || itemBox.bottom > navBox.bottom - margin) {
+      nav.scrollTop += itemBox.top - (navBox.top + nav.clientHeight / 3);
     }
   }, [activeId]);
 

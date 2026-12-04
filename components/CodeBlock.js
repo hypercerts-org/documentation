@@ -108,9 +108,7 @@ export function CodeBlock({ content, language, children }) {
         {({ tokens, getLineProps, getTokenProps }) => (
           <pre
             className="codeblock-pre"
-            tabIndex={0}
-            role="region"
-            aria-label={label ? `${label} code` : 'Code'}
+            data-label={label ? `${label} code` : 'Code'}
           >
             <code>
               {tokens.map((line, i) => {
