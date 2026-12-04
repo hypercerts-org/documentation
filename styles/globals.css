@@ -410,6 +410,11 @@ html {
   }
 }
 
+/* The page panel takes focus from the skip link without drawing a ring */
+#main-content:focus {
+  outline: none;
+}
+
 /* Text for screen readers only */
 .visually-hidden {
   position: absolute !important;
@@ -962,6 +967,7 @@ html.dark .theme-toggle-moon {
   opacity: 1;
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
+  scroll-padding-block: 8px;
 }
 
 .sidebar-collapse-btn {
@@ -1164,6 +1170,8 @@ a.sidebar-link-active:hover {
 
 .toc {
   position: sticky;
+  /* keeps focused entries clear of the sticky "On this page" label */
+  scroll-padding-top: 40px;
   top: calc(var(--header-height) + var(--gutter));
   padding: var(--space-8) var(--space-3) var(--space-6) var(--space-2);
   max-height: calc(100vh - var(--header-height) - var(--gutter));
@@ -1737,6 +1745,11 @@ html.dark .codeblock {
 .layout-content td:last-child {
   overflow-wrap: anywhere;
   min-width: 12rem;
+}
+
+/* Names and types in the other columns break only where they must */
+.layout-content td:not(:last-child) code {
+  overflow-wrap: break-word;
 }
 
 /* Markdown tables come wrapped in a scroller: the table spans the column and
@@ -2408,7 +2421,7 @@ html.dark .search-dialog {
 
 /* Common laptop widths: a narrower contents list and a little less page
    padding, so the article keeps its reading measure */
-@media (min-width: 1240px) and (max-width: 1320px) {
+@media (min-width: 1240px) and (max-width: 1399px) {
   :root {
     --toc-width: 200px;
   }

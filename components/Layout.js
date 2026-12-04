@@ -136,7 +136,11 @@ export default function Layout({ children, frontmatter }) {
   useEffect(() => {
     const wide = window.matchMedia('(min-width: 769px)');
     const onChange = (e) => {
-      if (e.matches) setSidebarOpen(false);
+      if (!e.matches) return;
+      // The menu button disappears at this width; keep focus somewhere useful.
+      const hadFocus = document.activeElement === menuButtonRef.current;
+      setSidebarOpen(false);
+      if (hadFocus) document.getElementById('main-content')?.focus({ preventScroll: true });
     };
     wide.addEventListener('change', onChange);
     return () => wide.removeEventListener('change', onChange);
@@ -148,13 +152,35 @@ export default function Layout({ children, frontmatter }) {
   useEffect(() => {
     const main = document.getElementById('main-content');
     if (!main) return;
-    const nameOf = (el) => {
-      if (el.matches('.codeblock-pre')) return el.dataset.label || 'Code';
-      if (el.matches('.table-scroll')) {
-        const heads = Array.from(el.querySelectorAll('th')).map((th) => th.textContent.trim()).filter(Boolean);
-        return heads.length ? `Table: ${heads.join(', ')}` : 'Table';
+    // The text of the nearest heading before an element, without its anchor.
+    const headingBefore = (el) => {
+      const textOf = (h) => {
+        const copy = h.cloneNode(true);
+        copy.querySelectorAll('.heading-anchor, .release-date').forEach((n) => n.remove());
+        return copy.textContent.trim();
+      };
+      for (let node = el; node && node !== main; node = node.parentElement) {
+        for (let prev = node.previousElementSibling; prev; prev = prev.previousElementSibling) {
+          if (/^H[1-4]$/.test(prev.tagName)) return textOf(prev);
+          const inner = prev.querySelectorAll ? prev.querySelectorAll('h1, h2, h3, h4') : [];
+          if (inner.length) return textOf(inner[inner.length - 1]);
+        }
       }
-      return 'Diagram';
+      return '';
+    };
+    // Each region is named after what it shows, so several on a page stay distinct.
+    const nameOf = (el) => {
+      if (el.matches('.codeblock-pre')) {
+        const heading = headingBefore(el.closest('.codeblock') || el);
+        const base = el.dataset.label || 'Code';
+        return heading ? `${base}: ${heading}` : base;
+      }
+      if (el.matches('.table-scroll')) {
+        const heading = headingBefore(el);
+        return heading ? `Table: ${heading}` : 'Table';
+      }
+      const svg = el.querySelector('svg');
+      return svg?.getAttribute('aria-label') || svg?.querySelector('title')?.textContent || 'Diagram';
     };
     const update = () => {
       main.querySelectorAll('.codeblock-pre, .table-scroll, .guide-diagram-scroll').forEach((el) => {
@@ -172,7 +198,18 @@ export default function Layout({ children, frontmatter }) {
     update();
     const observer = new ResizeObserver(update);
     observer.observe(main);
-    return () => observer.disconnect();
+    // A focused link inside a scrolling table is brought fully into view.
+    const onFocusIn = (e) => {
+      const scroller = e.target.closest?.('.table-scroll');
+      if (scroller && e.target !== scroller && scroller.scrollWidth > scroller.clientWidth + 1) {
+        e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    };
+    main.addEventListener('focusin', onFocusIn);
+    return () => {
+      observer.disconnect();
+      main.removeEventListener('focusin', onFocusIn);
+    };
   }, [currentPath]);
 
   const toggleCollapsed = () => {
@@ -325,6 +362,7 @@ export default function Layout({ children, frontmatter }) {
         <main
           className={`layout-content${isLanding ? ' docs-landing' : ''}`}
           id="main-content"
+          tabIndex={-1}
           data-section={currentSection || undefined}
           inert={sidebarOpen || undefined}
         >
