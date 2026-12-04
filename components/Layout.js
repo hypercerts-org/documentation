@@ -161,15 +161,20 @@ export default function Layout({ children, frontmatter }) {
           )}
           <Link href="/" className="layout-logo">
             <img
-              src="/images/hypercerts_logo.svg"
+              src="/images/brand/logo-horizontal.svg"
               alt="Hypercerts"
+              width="1929"
+              height="340"
               className="layout-logo-icon layout-logo-light"
             />
             <img
-              src="/images/hypercerts_logo_horizontal_white.svg"
+              src="/images/brand/logo-horizontal-inverted.svg"
               alt="Hypercerts"
+              width="1929"
+              height="340"
               className="layout-logo-icon layout-logo-dark"
             />
+            <span className="layout-logo-badge">Docs</span>
           </Link>
           </div>
           <nav className="header-nav" aria-label="Main navigation">
@@ -198,6 +203,9 @@ export default function Layout({ children, frontmatter }) {
             <kbd className="search-pill-kbd"><span>⌘</span>K</kbd>
           </button>
           <ThemeToggle />
+          <a href="https://hypercerts.org" className="header-site-link">
+            hypercerts.org
+          </a>
           <a
             href="https://github.com/hypercerts-org"
             className="header-icon-link"

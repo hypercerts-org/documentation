@@ -18,18 +18,21 @@ const LANGUAGE_LABELS = {
 };
 
 /**
- * Syntax colours from the design system's text layer: ink, muted grey, and the one accent.
- * The values are CSS variables, so the theme follows light and dark mode.
+ * Syntax colours from the hypercerts.org palette, for code on the night panel:
+ * lime strings, sky keywords, sun numbers and teal keys. The values are CSS
+ * variables (see styles/globals.css), so they can change with the theme.
  */
 const codeTheme = {
   plain: { color: 'var(--color-code-text)', backgroundColor: 'transparent' },
   styles: [
     { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: 'var(--color-code-muted)', fontStyle: 'italic' } },
-    { types: ['punctuation', 'operator'], style: { color: 'var(--color-code-muted)' } },
-    { types: ['string', 'char', 'attr-value', 'template-string', 'inserted'], style: { color: 'var(--color-accent)' } },
-    { types: ['keyword', 'tag', 'selector', 'important', 'atrule', 'builtin'], style: { color: 'var(--color-code-text)', fontWeight: '600' } },
-    { types: ['number', 'boolean', 'constant', 'symbol', 'deleted'], style: { color: 'var(--color-accent)' } },
-    { types: ['property', 'attr-name', 'function', 'class-name', 'variable'], style: { color: 'var(--color-code-text)' } },
+    { types: ['punctuation', 'operator'], style: { color: 'var(--color-code-punct)' } },
+    { types: ['string', 'char', 'attr-value', 'template-string', 'inserted'], style: { color: 'var(--color-code-string)' } },
+    { types: ['keyword', 'tag', 'selector', 'important', 'atrule', 'builtin'], style: { color: 'var(--color-code-keyword)' } },
+    { types: ['number', 'boolean', 'constant', 'symbol', 'deleted'], style: { color: 'var(--color-code-number)' } },
+    { types: ['property', 'attr-name'], style: { color: 'var(--color-code-property)' } },
+    { types: ['function', 'class-name'], style: { color: 'var(--color-code-function)' } },
+    { types: ['variable'], style: { color: 'var(--color-code-text)' } },
   ],
 };
 
