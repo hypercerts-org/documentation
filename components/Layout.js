@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -146,7 +147,8 @@ export default function Layout({ children, frontmatter }) {
       // have dropped its focus to the body; keep focus somewhere useful.
       const active = document.activeElement;
       const lost = !active || active === document.body || active === menuButtonRef.current;
-      setSidebarOpen(false);
+      // Render now, so the page is no longer inert when it takes focus.
+      flushSync(() => setSidebarOpen(false));
       if (lost) document.getElementById('main-content')?.focus({ preventScroll: true });
     };
     wide.addEventListener('change', onChange);
@@ -208,6 +210,8 @@ export default function Layout({ children, frontmatter }) {
     // A focused link inside a scrolling table is brought fully into view.
     const onFocusIn = (e) => {
       const scroller = e.target.closest?.('.table-scroll');
+      // Keyboard focus only: a mouse click must not slide the table under the pointer.
+      if (!e.target.matches?.(':focus-visible')) return;
       if (scroller && e.target !== scroller && scroller.scrollWidth > scroller.clientWidth + 1) {
         e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }

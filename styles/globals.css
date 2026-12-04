@@ -1752,6 +1752,11 @@ html.dark .codeblock {
   overflow-wrap: break-word;
 }
 
+/* The minimum is for type columns; a plain-text second column needs none */
+.layout-content td:nth-child(2):not(:last-child):not(:has(code)) {
+  min-width: 0;
+}
+
 /* Markdown tables come wrapped in a scroller: the table spans the column and
    only scrolls when it can't fit */
 .table-scroll {
