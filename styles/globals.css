@@ -478,7 +478,9 @@ img {
 }
 
 /* ===== Header =====
- * The hypercerts.org header: a floating, frosted bar inside the page gutter. */
+ * The hypercerts.org header: a floating bar inside the page gutter, clear at
+ * the top of the page and frosted once the page scrolls under it (or while
+ * the mobile sidebar is open). */
 .layout-header {
   position: sticky;
   top: 0;
@@ -497,6 +499,15 @@ img {
   padding: 0 var(--space-2) 0 var(--space-5);
   gap: var(--space-4);
   border-radius: 18px;
+  background: transparent;
+  transition:
+    background-color 500ms var(--ease-soft),
+    box-shadow 500ms var(--ease-soft),
+    backdrop-filter 500ms var(--ease-soft),
+    -webkit-backdrop-filter 500ms var(--ease-soft);
+}
+
+.layout-header-solid .layout-header-inner {
   /* Opaque enough that nav text keeps 4.5:1 over dark code blocks and the hero */
   background: color-mix(in oklab, var(--color-panel) 92%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
@@ -504,7 +515,7 @@ img {
   box-shadow: 0 0 0 1px rgba(18, 18, 17, 0.06), 0 8px 30px -12px rgba(18, 18, 17, 0.18);
 }
 
-html.dark .layout-header-inner {
+html.dark .layout-header-solid .layout-header-inner {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 30px -12px rgba(0, 0, 0, 0.6);
 }
 

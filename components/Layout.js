@@ -36,6 +36,9 @@ export default function Layout({ children, frontmatter }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  // As on hypercerts.org: the header bar is clear at the top of the page and
+  // turns frosted once the page scrolls under it.
+  const [scrolled, setScrolled] = useState(false);
   const menuButtonRef = useRef(null);
   const searchReturnRef = useRef(null);
   const searchOpenRef = useRef(false);
@@ -84,6 +87,13 @@ export default function Layout({ children, frontmatter }) {
   useEffect(() => {
     setSidebarOpen(false);
   }, [currentPath]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     searchOpenRef.current = searchOpen;
@@ -271,7 +281,11 @@ export default function Layout({ children, frontmatter }) {
 
       <AnnouncementBanner />
 
-      <header className={`layout-header${isLanding ? ' layout-header-landing' : ''}`}>
+      <header
+        className={`layout-header${isLanding ? ' layout-header-landing' : ''}${
+          scrolled || sidebarOpen ? ' layout-header-solid' : ''
+        }`}
+      >
         <a href="#main-content" className="skip-to-content">Skip to content</a>
         <div className="layout-header-inner">
           <div className="header-start">
