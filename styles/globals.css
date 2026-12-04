@@ -573,17 +573,18 @@ html.dark .layout-logo-dark {
   display: block;
 }
 
-/* "Docs" beside the wordmark: a label, so a small radius, not a pill */
+/* "Docs" beside the wordmark: a label, so a small radius, not a pill. Ink on
+   the header, so it reads as the mode the reader is in; it inverts in dark mode */
 .layout-logo-badge {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   line-height: 1;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--color-text-secondary);
+  color: var(--color-panel);
   padding: 5px 7px 4px;
   border-radius: var(--radius-sm);
-  background: var(--color-tone);
+  background: var(--color-text-title);
 }
 
 /* Skip to content link */
