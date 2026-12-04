@@ -436,7 +436,7 @@ body {
   color: var(--color-text-primary);
   background: var(--color-bg);
   line-height: 1.6;
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 400;
 }
 
@@ -1063,8 +1063,8 @@ html.dark .theme-toggle-moon {
   align-items: center;
   gap: var(--space-2);
   margin: 1px 0;
-  padding: 7px 10px;
-  font-size: 0.92rem;
+  padding: 6px 10px;
+  font-size: 0.875rem;
   letter-spacing: -0.005em;
   color: var(--color-text-secondary);
   text-decoration: none;
@@ -1212,7 +1212,7 @@ a.sidebar-link-active:hover {
 
 .toc-link {
   display: block;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   color: var(--color-text-secondary);
   text-decoration: none;
   line-height: 1.45;
@@ -1237,7 +1237,7 @@ a.sidebar-link-active:hover {
 }
 
 .toc-link-h3 {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   padding-left: 14px;
 }
 
@@ -1357,7 +1357,7 @@ a.sidebar-link-active:hover {
  * After the hypercerts.org article style: one family, hierarchy from size
  * and two tones of ink rather than from bold. */
 .layout-content h1 {
-  font-size: clamp(2.2rem, 3.3vw, 3rem);
+  font-size: clamp(2rem, 2.8vw, 2.5rem);
   font-weight: 420;
   letter-spacing: -0.035em;
   color: var(--color-text-title);
@@ -1368,33 +1368,33 @@ a.sidebar-link-active:hover {
 }
 
 .layout-content h2 {
-  font-size: clamp(1.5rem, 2vw, 1.8rem);
+  font-size: clamp(1.4rem, 1.8vw, 1.6rem);
   font-weight: 440;
   letter-spacing: -0.022em;
   color: var(--color-text-heading);
   line-height: 1.16;
   text-wrap: balance;
-  margin-top: 3.4rem;
+  margin-top: 2.8rem;
   margin-bottom: var(--space-4);
 }
 
 .layout-content h3 {
-  font-size: 1.28rem;
+  font-size: 1.15rem;
   font-weight: 480;
   letter-spacing: -0.014em;
   color: var(--color-text-heading);
   line-height: 1.3;
-  margin-top: var(--space-10);
+  margin-top: var(--space-8);
   margin-bottom: var(--space-3);
 }
 
 .layout-content h4 {
-  font-size: 1.12rem;
+  font-size: 1.02rem;
   font-weight: 540;
   letter-spacing: -0.008em;
   color: var(--color-text-heading);
   line-height: 1.45;
-  margin-top: var(--space-8);
+  margin-top: var(--space-6);
   margin-bottom: var(--space-2);
 }
 
@@ -1410,7 +1410,7 @@ a.sidebar-link-active:hover {
 
 /* Tighter coupling between H1 and first H2 */
 .layout-content h1 + h2 {
-  margin-top: var(--space-10);
+  margin-top: var(--space-8);
 }
 
 /* Heading anchor links */
@@ -1456,7 +1456,7 @@ a.sidebar-link-active:hover {
 
 .layout-content p {
   margin-bottom: var(--space-5);
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 .layout-content article > p:last-child {
@@ -1484,7 +1484,7 @@ a.sidebar-link-active:hover {
 
 .layout-content article li {
   margin: 6px 0;
-  line-height: 1.65;
+  line-height: 1.6;
   padding-left: 0.2em;
 }
 
@@ -1703,7 +1703,7 @@ html.dark .codeblock {
   overflow-x: auto;
   border-collapse: collapse;
   margin: var(--space-6) 0 var(--space-8);
-  font-size: 0.92rem;
+  font-size: 0.875rem;
   line-height: 1.55;
   scrollbar-width: thin;
 }
@@ -2592,18 +2592,18 @@ html.dark .search-dialog {
 
   /* Typography scaling for mobile */
   .layout-content h1 {
-    font-size: 2rem;
+    font-size: 1.85rem;
     margin-top: var(--space-4);
     margin-bottom: var(--space-4);
   }
 
   .layout-content h2 {
-    font-size: 1.42rem;
+    font-size: 1.32rem;
     margin-top: var(--space-10);
   }
 
   .layout-content h3 {
-    font-size: 1.16rem;
+    font-size: 1.1rem;
   }
 
   /* Stack pagination on mobile */
