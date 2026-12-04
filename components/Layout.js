@@ -38,6 +38,7 @@ export default function Layout({ children, frontmatter }) {
   const menuButtonRef = useRef(null);
   const searchReturnRef = useRef(null);
   const searchOpenRef = useRef(false);
+  const sidebarOpenRef = useRef(false);
   const router = useRouter();
   const currentPath = router.asPath.split('#')[0].split('?')[0];
   const isLanding = currentPath === '/';
@@ -86,6 +87,10 @@ export default function Layout({ children, frontmatter }) {
   useEffect(() => {
     searchOpenRef.current = searchOpen;
   }, [searchOpen]);
+
+  useEffect(() => {
+    sidebarOpenRef.current = sidebarOpen;
+  }, [sidebarOpen]);
 
   // Closing search, by any route, hands focus back to whatever opened it.
   const closeSearch = useCallback(() => {
@@ -136,11 +141,13 @@ export default function Layout({ children, frontmatter }) {
   useEffect(() => {
     const wide = window.matchMedia('(min-width: 769px)');
     const onChange = (e) => {
-      if (!e.matches) return;
-      // The menu button disappears at this width; keep focus somewhere useful.
-      const hadFocus = document.activeElement === menuButtonRef.current;
+      if (!e.matches || !sidebarOpenRef.current) return;
+      // The menu button disappears at this width, and the browser may already
+      // have dropped its focus to the body; keep focus somewhere useful.
+      const active = document.activeElement;
+      const lost = !active || active === document.body || active === menuButtonRef.current;
       setSidebarOpen(false);
-      if (hadFocus) document.getElementById('main-content')?.focus({ preventScroll: true });
+      if (lost) document.getElementById('main-content')?.focus({ preventScroll: true });
     };
     wide.addEventListener('change', onChange);
     return () => wide.removeEventListener('change', onChange);

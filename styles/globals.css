@@ -1758,6 +1758,8 @@ html.dark .codeblock {
   margin: var(--space-6) 0 var(--space-8);
   overflow-x: auto;
   scrollbar-width: thin;
+  /* a link scrolled into view keeps its whole focus ring inside */
+  scroll-padding-inline: 8px;
 }
 
 .layout-content .table-scroll > table {
