@@ -436,7 +436,8 @@ body {
   color: var(--color-text-primary);
   background: var(--color-bg);
   line-height: 1.6;
-  font-size: 16px;
+  /* 15px, in rem so it follows the reader's own browser text size */
+  font-size: 0.9375rem;
   font-weight: 400;
 }
 
@@ -1357,7 +1358,7 @@ a.sidebar-link-active:hover {
  * After the hypercerts.org article style: one family, hierarchy from size
  * and two tones of ink rather than from bold. */
 .layout-content h1 {
-  font-size: clamp(2rem, 2.8vw, 2.5rem);
+  font-size: clamp(1.9rem, 2.6vw, 2.35rem);
   font-weight: 420;
   letter-spacing: -0.035em;
   color: var(--color-text-title);
@@ -1368,7 +1369,7 @@ a.sidebar-link-active:hover {
 }
 
 .layout-content h2 {
-  font-size: clamp(1.4rem, 1.8vw, 1.6rem);
+  font-size: clamp(1.32rem, 1.7vw, 1.5rem);
   font-weight: 440;
   letter-spacing: -0.022em;
   color: var(--color-text-heading);
@@ -1379,7 +1380,7 @@ a.sidebar-link-active:hover {
 }
 
 .layout-content h3 {
-  font-size: 1.15rem;
+  font-size: 1.08rem;
   font-weight: 480;
   letter-spacing: -0.014em;
   color: var(--color-text-heading);
@@ -1389,7 +1390,7 @@ a.sidebar-link-active:hover {
 }
 
 .layout-content h4 {
-  font-size: 1.02rem;
+  font-size: 0.96rem;
   font-weight: 540;
   letter-spacing: -0.008em;
   color: var(--color-text-heading);
@@ -1794,7 +1795,7 @@ html.dark .codeblock {
   padding: 2px 0 2px var(--space-5);
   margin: var(--space-6) 0;
   color: var(--color-text-secondary);
-  font-size: 1.02rem;
+  font-size: 0.9375rem;
   line-height: 1.65;
 }
 
@@ -1828,7 +1829,7 @@ html.dark .codeblock {
 
 .layout-content .callout p {
   margin: 0;
-  font-size: 0.97rem;
+  font-size: 0.9rem;
   line-height: 1.6;
   color: var(--color-text-primary);
 }
@@ -2592,18 +2593,18 @@ html.dark .search-dialog {
 
   /* Typography scaling for mobile */
   .layout-content h1 {
-    font-size: 1.85rem;
+    font-size: 1.75rem;
     margin-top: var(--space-4);
     margin-bottom: var(--space-4);
   }
 
   .layout-content h2 {
-    font-size: 1.32rem;
+    font-size: 1.25rem;
     margin-top: var(--space-10);
   }
 
   .layout-content h3 {
-    font-size: 1.1rem;
+    font-size: 1.04rem;
   }
 
   /* Stack pagination on mobile */
