@@ -422,6 +422,16 @@ export default function Layout({ children, frontmatter }) {
               </div>
             </nav>
           )}
+
+          {/* The docs are covered by hypercerts.org's legal pages */}
+          <footer className="layout-footer">
+            <span>Hypercerts Foundation</span>
+            <ul className="layout-footer-links">
+              <li><a href="https://hypercerts.org/privacy">Privacy</a></li>
+              <li><a href="https://hypercerts.org/terms">Terms</a></li>
+              <li><a href="https://hypercerts.org/imprint">Imprint</a></li>
+            </ul>
+          </footer>
         </main>
 
         {!isLanding && (

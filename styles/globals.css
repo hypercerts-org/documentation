@@ -1324,6 +1324,48 @@ a.sidebar-link-active:hover {
   gap: var(--space-2);
 }
 
+/* The last line of every page: the operator and its legal pages, as in the
+   bottom row of the hypercerts.org footer */
+.layout-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  max-width: var(--content-max-width);
+  margin-top: var(--space-12);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+}
+
+.docs-landing .layout-footer {
+  max-width: none;
+  margin-top: var(--space-8);
+  padding-inline: var(--pad);
+}
+
+.layout-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layout-content .layout-footer-links a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 200ms var(--ease-soft);
+}
+
+.layout-content .layout-footer-links a:hover {
+  color: var(--color-text-title);
+}
+
 .pagination-prev,
 .pagination-next {
   flex: 1;
