@@ -18,6 +18,11 @@ import NextLink from 'next/link';
 import { UIProvider } from '@hypercerts-org/ui-react';
 import { DocsHero } from '../components/DocsHero';
 import { ReleaseDate } from '../components/ReleaseDate';
+import { Geist_Mono, Instrument_Sans } from 'next/font/google';
+
+// The same two families and settings as hypercerts.org.
+const instrument = Instrument_Sans({ subsets: ['latin'], display: 'swap' });
+const geistMono = Geist_Mono({ subsets: ['latin'], display: 'swap' });
 
 const components = {
   Callout,
@@ -40,6 +45,12 @@ const components = {
 export default function App({ Component, pageProps }) {
   return (
     <UIProvider link={NextLink}>
+      <style jsx global>{`
+        :root {
+          --font-instrument: ${instrument.style.fontFamily};
+          --font-geist-mono: ${geistMono.style.fontFamily};
+        }
+      `}</style>
       <Layout frontmatter={pageProps.markdoc?.frontmatter}>
         <Component {...pageProps} components={components} />
         <Analytics />
