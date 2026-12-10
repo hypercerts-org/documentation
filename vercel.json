@@ -223,5 +223,15 @@
       "destination": "/raw/releases/lexicon.md",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/m/s.js",
+      "destination": "https://analytics.hypercerts.org/js/pa-zlzfzCcwcWd9F7-w33TPc.js"
+    },
+    {
+      "source": "/m/e",
+      "destination": "https://analytics.hypercerts.org/api/event"
+    }
   ]
 }
