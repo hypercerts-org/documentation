@@ -28,7 +28,8 @@ sources:
     ref: main
     path: CHANGELOG.md
     trackRelease: true
-    releaseTagPrefix: 'v'
+    releaseTagPrefix: 'group-service@'
+    legacyReleaseTagPrefix: 'v'
 
   - id: cgs-types-changelog
     title: Certified Group Service types changelog

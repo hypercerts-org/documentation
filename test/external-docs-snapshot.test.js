@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const { loadExternalDocSources } = require('../lib/external-docs');
 const {
   buildFingerprintDocument,
   collectSourceSnapshot,
@@ -162,6 +163,27 @@ test('tracks the API release behind its scoped package tag among the repository\
   assert.equal(await snapshotFor([]).then(item => item.release), null);
   await assert.rejects(() => snapshotFor([release('@hypercerts-org/api@0.1.0')]), /No stable release of api-changelog/);
   await assert.rejects(() => snapshotFor([release('@hypercerts-org/happyview-modules@0.3')]), /stable semantic release tag/);
+});
+
+test('CGS selects the service tag and keeps historical dates separate from the client', async context => {
+  const releases = [
+    { tag_name: '@hypercerts-org/certified-group-service@0.3.1', published_at: '2026-12-14T06:47:53Z' },
+    { tag_name: 'group-service@0.8.1', published_at: '2026-12-14T06:47:50Z' },
+    { tag_name: 'v0.7.0', published_at: '2026-11-25T10:36:27Z' },
+  ];
+  context.mock.method(global, 'fetch', async url => String(url).includes('/releases?')
+    ? response({ json: releases })
+    : String(url).includes('/commits?') ? response({ json: [] }) : response({ text: '# Changelog' }));
+  const sources = loadExternalDocSources();
+  const service = sources.find(item => item.id === 'cgs-changelog');
+  const snapshot = await collectSourceSnapshot(service);
+  assert.equal(snapshot.release.version, '0.8.1');
+  assert.deepEqual(snapshot.releaseDates, { '0.8.1': '2026-12-14', '0.7.0': '2026-11-25' });
+  const client = await collectSourceSnapshot(sources.find(item => item.id === 'cgs-types-changelog'));
+  assert.deepEqual(client.releaseDates, { '0.3.1': '2026-12-14' });
+
+  releases.splice(1, 1);
+  await assert.rejects(() => collectSourceSnapshot(service), /No stable release of cgs-changelog/);
 });
 
 test('an accessible repository without a GitHub release is explicitly unreleased', async context => {
