@@ -63,6 +63,7 @@ sources:
 - `path` is one `.md`, `.mdoc`, or `.mdx` file in that repository.
 - `trackRelease: true` optionally captures the repository's latest published stable GitHub Release alongside its changelog. A missing release is supported; failed requests, drafts, prereleases, and invalid semantic tags fail the build instead of producing a misleading version badge.
 - `releaseTagPrefix` optionally removes a fixed prefix from the release tag before semantic-version validation. Use it when a repository scopes tags by package, and only with `trackRelease: true`. For example, `@hypercerts-org/hypercerts-api@` turns `@hypercerts-org/hypercerts-api@0.1.0` into the version `0.1.0`.
+- `legacyReleaseTagPrefix` keeps publication dates on older changelog entries after a tag format change. For example, CGS now uses `releaseTagPrefix: 'group-service@'` for its version badge and `legacyReleaseTagPrefix: 'v'` for dates on releases through `v0.7.0`.
 
 GitHub API request and browser URLs are derived internally. Do not add URLs, directory paths, or separate entrypoints to the registry.
 

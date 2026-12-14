@@ -236,7 +236,7 @@ test('configures the API types package releases from its own changelog and scope
 
 test('configures CGS service and types package releases from separate tags', () => {
   const sources = loadExternalDocSources();
-  assert.equal(sources.find(({ id }) => id === 'cgs-changelog').releaseTagPrefix, 'v');
+  assert.equal(sources.find(({ id }) => id === 'cgs-changelog').releaseTagPrefix, 'group-service@');
   assert.deepEqual(sources.find(({ id }) => id === 'cgs-types-changelog'), {
     id: 'cgs-types-changelog',
     title: 'Certified Group Service types changelog',

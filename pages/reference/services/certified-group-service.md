@@ -34,17 +34,24 @@ There are three roles. Each has every permission of the one before it.
 
 | Role | Can do |
 |---|---|
-| member | Create records, edit or delete records they authored, upload blobs (files), list members, manage their own API keys |
-| admin | Edit or delete any member's records, edit the group's profile, add or remove members, read the audit log |
+| member | Create ordinary records, edit or delete those they authored, upload blobs (files), list members, manage their own API keys |
+| admin | Edit or delete any member's records, manage the group's profile and organization details, add or remove members, read the audit log |
 | owner | Change members' roles, propose an ownership transfer, remove the group from CGS |
 
-CGS tracks who authored each record, which is how it tells "edit your own record" from "edit any record". Nobody can act on someone with an equal or higher role, so an admin cannot remove another admin. Ownership changes hands only through a transfer that the owner proposes and the new owner accepts. The [API reference](https://github.com/hypercerts-org/certified-group-service/blob/main/docs/api-reference.md) has the full rules.
+CGS tracks who authored ordinary records. **Only admins and owners** can create, update or delete records in `app.bsky.actor.profile`, `app.certified.actor.profile` and `app.certified.actor.organization`, regardless of who created them. This applies to single writes and batches.
+
+Nobody can act on someone with an equal or higher role, so an admin cannot remove another admin. Ownership changes hands only through a transfer that the owner proposes and the new owner accepts. The [API reference](https://github.com/hypercerts-org/certified-group-service/blob/main/docs/api-reference.md) has the full rules.
 
 ### Authentication
 
-Members authenticate with a service auth token. The token's `aud` is the service DID of the CGS instance, which has the form `did:web:<cgs-host>`, and its `lxm` is the method being called. A token works once and for at most 120 seconds. The request names the group in a `repo` parameter, as a DID or handle.
+Members authenticate with a service auth token. For direct calls, set `aud` to the CGS service DID (`did:web:<cgs-host>`) and `lxm` to the method being called. With granular OAuth `rpc:` scopes, use `did:web:<cgs-host>#certified_group_service` as the audience. A token works once and for at most 120 seconds.
 
-For backend jobs, a member can create an API key for one group, sent in the `X-API-Key` header. A key is limited by its scopes and by its creator's current role.
+For backend jobs, a member can create an API key for one group. Send it in the `X-API-Key` header. A key is limited by its scopes and by its creator's current role.
+
+Where you send the group's DID or handle depends on how you authenticate:
+
+- **Service token:** For JSON record writes, put `repo` in the request body. For queries and blob uploads, use the query string.
+- **API key:** Always send `?repo=<handle-or-did>`, even for writes. CGS checks the key before reading the body. If the method also takes `repo` in the body, both values must identify the same group. With the TypeScript client, pass the query parameter in the call options: `{ params: { repo: groupDid }, headers: { "X-API-Key": apiKey } }`.
 
 ### How a group is created
 
@@ -86,7 +93,15 @@ const { uri, cid } = await cgs.call(
 );
 ```
 
-The same pattern works for every CGS method, such as `putRecord`, `deleteRecord`, and `uploadBlob`. Mint a new token for each request, with `lxm` set to the method you call. Uploads are limited to 5 MB by default. The package's versions are listed under [CGS types releases](/releases/cgs-types).
+Mint a new token for each request, with `lxm` set to the method you call, such as `putRecord`, `deleteRecord` or `uploadBlob`. Uploads are limited to 5 MB by default. The package's versions are listed under [CGS types releases](/releases/cgs-types).
+
+### Writing several records together
+
+Use `app.certified.group.repo.applyWrites` when related changes must succeed or fail together. For example, an admin can update a group's profile and organization details in one request. Send up to 200 `#create`, `#update` or `#delete` operations in `writes` for the same repository. Use `#create` for a new record and `#update` for an existing one.
+
+CGS checks each write against the caller's role and, for API keys, the scope for that collection and action. If any write is unauthorized, CGS rejects the whole batch with `403` before sending it to the PDS. Otherwise the PDS commits all the changes together or none of them.
+
+### Proxying and listing groups
 
 To use service proxying instead, send the request to the user's PDS with the header `atproto-proxy: did:web:<cgs-host>#certified_group_service` and the group in `repo`. Proxied writes need the `app.certified.group.repo.*` names shown above, because a PDS treats the standard `com.atproto.repo.*` names as writes to the user's own repository. Direct calls accept either set of names. Imported groups can only be reached with direct calls.
 
