@@ -51,7 +51,7 @@
     },
     {
       "source": "/getting-started/working-with-evaluations",
-      "destination": "/client-integration",
+      "destination": "/core-concepts/evaluations",
       "permanent": true
     },
     {
@@ -71,7 +71,7 @@
     },
     {
       "source": "/raw/getting-started/working-with-evaluations.md",
-      "destination": "/raw/client-integration.md",
+      "destination": "/raw/core-concepts/evaluations.md",
       "permanent": true
     },
     {
@@ -221,7 +221,7 @@
     },
     {
       "source": "/tutorials/working-with-evaluations",
-      "destination": "/client-integration",
+      "destination": "/core-concepts/evaluations",
       "permanent": true
     },
     {
