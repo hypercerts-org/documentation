@@ -35,13 +35,13 @@ const navigation = [
 
 const names = (crumbs) => crumbs.map((c) => `${c.name} ${c.path}`);
 
-test('breadcrumbs follow the navigation and end with the page title', () => {
-  assert.deepEqual(names(breadcrumbTrail({ navigation, path: '/core-concepts/evaluations', title: 'Evaluations' })), [
+test('breadcrumbs follow the navigation with its labels, like the visible breadcrumb', () => {
+  assert.deepEqual(names(breadcrumbTrail({ navigation, path: '/core-concepts/evaluations' })), [
     'Docs /',
     'Guide /guide',
     'Evaluations /core-concepts/evaluations',
   ]);
-  assert.deepEqual(names(breadcrumbTrail({ navigation, path: '/lexicons/hypercerts-lexicons/rights', title: 'Rights' })), [
+  assert.deepEqual(names(breadcrumbTrail({ navigation, path: '/lexicons/hypercerts-lexicons/rights' })), [
     'Docs /',
     'Reference /reference',
     'Lexicons /lexicons/introduction-to-lexicons',
@@ -50,18 +50,20 @@ test('breadcrumbs follow the navigation and end with the page title', () => {
   ]);
 });
 
-test('a level that points to the page itself is dropped', () => {
-  assert.deepEqual(names(breadcrumbTrail({ navigation, path: '/guide', title: 'Guide' })), ['Docs /', 'Guide /guide']);
-  assert.deepEqual(names(breadcrumbTrail({ navigation, path: '/lexicons/introduction-to-lexicons', title: 'Introduction to Lexicons' })), [
+test('every level stays, even one that points to the page itself', () => {
+  // The visible breadcrumb reads Docs > Guide > Start Here.
+  assert.deepEqual(names(breadcrumbTrail({ navigation, path: '/guide' })), ['Docs /', 'Guide /guide', 'Start Here /guide']);
+  assert.deepEqual(names(breadcrumbTrail({ navigation, path: '/lexicons/introduction-to-lexicons' })), [
     'Docs /',
     'Reference /reference',
-    'Introduction to Lexicons /lexicons/introduction-to-lexicons',
+    'Lexicons /lexicons/introduction-to-lexicons',
+    'Introduction /lexicons/introduction-to-lexicons',
   ]);
 });
 
 test('no breadcrumbs for the home page or pages outside the navigation', () => {
-  assert.equal(breadcrumbTrail({ navigation, path: '/', title: 'Home' }), null);
-  assert.equal(breadcrumbTrail({ navigation, path: '/not-in-nav', title: 'Elsewhere' }), null);
+  assert.equal(breadcrumbTrail({ navigation, path: '/' }), null);
+  assert.equal(breadcrumbTrail({ navigation, path: '/not-in-nav' }), null);
 });
 
 test('the home page is the WebSite, published by the Foundation', () => {
