@@ -72,6 +72,7 @@ test('the home page is the WebSite, published by the Foundation', () => {
   assert.equal(website.url, siteUrl);
   assert.deepEqual(website.publisher, FOUNDATION);
   assert.equal(webpage['@type'], 'WebPage');
+  assert.equal(webpage['@id'], `${siteUrl}/#webpage`);
   assert.equal(webpage.url, siteUrl);
   assert.deepEqual(webpage.isPartOf, { '@id': `${siteUrl}/#website` });
 });
@@ -87,6 +88,7 @@ test('a content page is a TechArticle with absolute breadcrumb URLs', () => {
   assert.equal(article.url, `${siteUrl}/core-concepts/evaluations`);
   assert.equal(article.inLanguage, 'en');
   assert.equal(article.isPartOf['@id'], `${siteUrl}/#website`);
+  assert.deepEqual(article.author, FOUNDATION);
   assert.deepEqual(article.publisher, FOUNDATION);
   assert.equal('datePublished' in article || 'dateModified' in article, false);
 
