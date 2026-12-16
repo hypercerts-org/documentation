@@ -25,17 +25,8 @@ test('the Vercel project host redirects to docs.hypercerts.org before any other 
   assert.equal(first.permanent, true);
   assert.equal(first.has.length, 1);
   assert.equal(first.has[0].type, 'host');
-
-  const host = new RegExp(`^${first.has[0].value}$`);
-  assert.ok(host.test('hypercerts-v02-documentation.vercel.app'));
-  for (const other of [
-    'docs.hypercerts.org',
-    'hypercerts-v02-documentation-git-main-hypercerts-foundation.vercel.app',
-    'hypercerts-v02-documentation-abc123def-hypercerts-foundation.vercel.app',
-    'hypercerts-v02-documentationxvercelxapp',
-  ]) {
-    assert.equal(host.test(other), false, other);
-  }
+  // An exact match: preview hosts (hypercerts-v02-documentation-git-…, -<hash>-…) don't match.
+  assert.deepEqual(first.has[0].value, { eq: 'hypercerts-v02-documentation.vercel.app' });
 });
 
 test('every redirect within the site lands on an existing page', () => {
