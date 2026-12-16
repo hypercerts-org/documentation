@@ -256,7 +256,7 @@
     },
     {
       "source": "/lexicons/general-lexicons/shared-defs",
-      "destination": "/lexicons/certified-lexicons/shared-defs",
+      "destination": "/lexicons/hypercerts-lexicons/shared-defs",
       "permanent": true
     },
     {
