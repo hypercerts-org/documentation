@@ -21,6 +21,8 @@ The indexer uses [HappyView](https://github.com/hypercerts-org/happyview) to con
 
 The API returns indexed views rather than bare records. Depending on the method, a view includes the record's AT-URI (`at://` address), CID (content hash), indexing metadata, and related context.
 
+An AT-URI identifies a record across edits. A CID identifies one version. For example, `listCollectionItems` returns the current indexed activity even if someone edited it after adding it to a project. Compare `itemIdentifier.cid` with `record.cid` if you need to check the version. Badge awards still require an exact CID match to show the linked definition or recipient response.
+
 ## Using it from your application
 
 XRPC names each HTTP method with an NSID (Namespaced Identifier) at `/xrpc/<NSID>`. Queries use `GET` with URL parameters. The public read queries need no user session. Call them directly, or from TypeScript with the `@hypercerts-org/api` package below.
@@ -32,6 +34,30 @@ activity_uri='at://<author-did>/org.hypercerts.claim.activity/<record-key>'
 curl --get 'https://api.hypercerts.dev/xrpc/org.hypercerts.claim.getActivity' \
   --data-urlencode "uri=$activity_uri"
 ```
+
+### Find an account
+
+If you know the handle or DID (decentralized identifier), pass it as `actor` to `app.certified.actor.getActor`. One call returns the account's profile, organization and primary location when available. The API checks that the handle points to the DID and that the DID claims the handle. An unresolved handle raises `HandleResolutionFailed`. A lookup by DID can still return a view without a handle.
+
+If you know a name, use `searchActors`. It matches profile display names and organization legal names, including organizations without a profile. Each account appears once. Results omit handles.
+
+```bash
+curl 'https://api.hypercerts.dev/xrpc/app.certified.actor.searchActors?search=Ma%20Earth&sortBy=relevance&excludeUnlisted=true&limit=5&includeTotal=true'
+```
+
+This returns up to five accounts in `actors`. `totalCount` covers all matching accounts after filters, before pagination. `excludeUnlisted=true` leaves out organizations marked unlisted. To narrow the results further, set `hasOrganizationRecord=true` for organizations or `false` for accounts without an organization record.
+
+### Search and pagination
+
+Search treats the query as a literal phrase, ignoring case. Encode spaces as `%20`: the API reads `+` as a literal plus sign. `searchActivities` and `searchCollections` also match inline long descriptions, but do not search linked documents.
+
+Use `sortBy=relevance` to rank matches across all pages, with exact names first. The default is `sortBy=createdAt`. To get the next page, send the returned `cursor` with the same query, filters and sort order. Start without a cursor when you change the sort order.
+
+### Read batches and counts
+
+- **Fetch several records together.** On record lists that accept `uris`, repeat the parameter for up to 100 AT-URIs. Results follow the endpoint's sort order, not the order of the input. On `listBadgeAwards`, `uris` selects individual awards and `badgeUris` selects awards by definition.
+- **Count followed projects.** Call `listEntityFollowing` with `collectionTypes=project` and `includeTotal=true`. `totalCount` counts distinct projects across all pages.
+- **Count awards per badge.** Pass `includeAwardCount=true` to `listBadgeDefinitions`, `searchBadgeDefinitions` or `getBadgeDefinition`. Each definition's `awardCount` counts accepted and unanswered awards from permitted issuers, not distinct recipients.
 
 ### From TypeScript
 
@@ -54,6 +80,8 @@ console.log(activity.record.title);
 ```
 
 `Client` validates responses against the lexicons by default. The API can still return some records that fail their lexicon, and one such record fails a whole list response, so turn response validation off for now (`validateResponse: false`) and read fields defensively. See the [package README](https://github.com/hypercerts-org/api/tree/main/packages/api#response-validation). The package's versions are listed under [Hypercerts API types releases](/releases/api-types).
+
+### Other ways to read records
 
 The API is for indexed reads, not repository writes. New or updated records may take time to appear.
 
