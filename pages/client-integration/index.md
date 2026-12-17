@@ -33,6 +33,9 @@ Review application patterns and interoperability principles.
 {% card-link title="Account & Identity Setup" href="/architecture/account-and-identity" %}
 Understand accounts, OAuth, handles, and organization-managed records.
 {% /card-link %}
+{% card-link title="Sign in with Certified" href="/client-integration/sign-in-with-certified" %}
+Follow the OAuth exchange and add a sign-in button to your web app.
+{% /card-link %}
 {% card-link title="Testing & Deployment" href="/getting-started/testing-and-deployment" %}
 Validate records, test safely, and prepare an integration for production.
 {% /card-link %}

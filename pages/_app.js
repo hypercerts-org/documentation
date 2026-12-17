@@ -13,6 +13,7 @@ import { TrustTimeline } from '../components/TrustTimeline';
 import { AccountRecordsDiagram } from '../components/AccountRecordsDiagram';
 import { SharedLanguageDiagram } from '../components/SharedLanguageDiagram';
 import { StackDiagram } from '../components/StackDiagram';
+import { SignInFlow } from '../components/SignInFlow';
 import { Analytics } from '@vercel/analytics/next';
 import NextLink from 'next/link';
 import { UIProvider } from '@hypercerts-org/ui-react';
@@ -38,6 +39,7 @@ const components = {
   AccountRecordsDiagram,
   SharedLanguageDiagram,
   StackDiagram,
+  SignInFlow,
   DocsHero,
   ReleaseDate,
 };
