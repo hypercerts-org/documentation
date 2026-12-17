@@ -1,0 +1,107 @@
+.flow {
+  container-type: inline-size;
+}
+
+.flow svg {
+  display: block;
+}
+
+.label {
+  font: 0.75rem var(--font-body);
+  fill: var(--color-text-secondary);
+}
+
+.flow .pill {
+  stroke: var(--color-border-strong);
+}
+
+.active .pill {
+  stroke: var(--color-accent);
+}
+
+.active .label {
+  fill: var(--color-accent);
+  font-weight: 600;
+}
+
+.packet {
+  fill: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .packet {
+    animation: transfer 550ms ease-in-out both;
+  }
+}
+
+@keyframes transfer {
+  from { opacity: 0; transform: translateX(0); }
+  15%, 85% { opacity: 1; }
+  to { opacity: 0; transform: translateX(var(--distance)); }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--space-4) 0;
+  font: 0.8125rem var(--font-mono);
+  color: var(--color-text-secondary);
+}
+
+.controls button {
+  min-width: 6.5rem;
+  min-height: 2.5rem;
+}
+
+.controls [aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.caption {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  min-height: 4lh;
+}
+
+.caption strong {
+  display: block;
+  color: var(--color-text-heading);
+}
+
+/* On narrow screens, put the labels above their arrows so both ends stay visible. */
+@container (width < 440px) {
+  .pill,
+  .flow :global(.gd-caption) {
+    display: none;
+  }
+
+  .flow :global(.gd-title),
+  .flow image {
+    transform: translateY(9px);
+  }
+
+  .flow :global(.gd-title) {
+    font-size: 0.75rem;
+  }
+
+  .arrow {
+    transform: translateY(7px);
+  }
+
+  .label {
+    transform: translateY(-4px);
+    paint-order: stroke;
+    stroke: var(--color-bg);
+    stroke-width: 4px;
+  }
+
+  .active .label {
+    stroke: var(--hc-surface-tint);
+  }
+
+  .controls button {
+    min-width: 0;
+  }
+}

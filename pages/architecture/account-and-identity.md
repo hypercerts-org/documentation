@@ -7,6 +7,8 @@ description: Understand your identity, configure custom domains, and manage cred
 
 This page explains what an AT Protocol account gives you and how to configure it: custom domain handles for organizations, app passwords for scripts, shared repositories for teams, and account recovery.
 
+Adding a sign-in button to your app? Follow [Sign in with Certified](/client-integration/sign-in-with-certified) from the first click to your own server session.
+
 ---
 
 ## Create an account
@@ -47,7 +49,7 @@ Handles are not needed to log in to the Hypercerts ecosystem, but every user has
 To set up a custom handle, add a DNS TXT record or host a file at `https://your-domain.com/.well-known/atproto-did`. See the [AT Protocol handle documentation](https://atproto.com/specs/handle) for details.
 
 {% callout type="note" %}
-If you sign up using your email on certified.app you will initially be given a random handle like `1lasdk.certified.one`. You can change your handle by going to your profile settings and clicking on "Change handle" on [certified.app](https://certified.app).
+Depending on the app, you can choose a handle at sign-up or get a randomly generated one like `1lasdk.certified.one`. You can change it later in your account settings on [certified.app](https://certified.app).
 {% /callout %}
 ---
 
@@ -73,12 +75,12 @@ Certified operates hosted CGS instances for its environments (used by "create a 
 
 ### OAuth (for applications)
 
-Applications authenticate users via AT Protocol OAuth. The AT Protocol client libraries handle the full OAuth flow — authorization, token management, and session restoration. Users authorize your app through their PDS and never share credentials with your application. See [Client Integration](/client-integration) for the evolving integration guidance.
+Applications authenticate users via AT Protocol OAuth. Users authorize your app through their PDS and never share credentials with your application. The [Sign in with Certified guide](/client-integration/sign-in-with-certified) shows how to request a DID and optional email access without requesting permission to write records.
 
 ### OAuth (for ePDS)
 The ePDS (extended PDS) adds email/passwordless login on top of the standard PDS, without modifying the underlying AT Protocol PDS code. When a user authenticates, the ePDS Auth Service handles the OTP flow and then issues a standard AT Protocol authorization code back to your app.
 
-You can integrate ePDS with [`@atproto/oauth-client-node`](https://github.com/bluesky-social/atproto/tree/main/packages/oauth/oauth-client-node). If your app already has an email field, start OAuth normally and add `login_hint=<email>` to the authorization URL before redirecting the user. If your app just has a sign-in button, redirect the user normally and let ePDS collect the email itself. You can also optionally add `epds_handle_mode` to the authorization URL to control how new users get handles.
+For a sign-in button, let ePDS collect the email address. If your app collects it first, follow the [email-first flow in the ePDS tutorial](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#flow-1--app-has-its-own-email-form). It passes the email as a login hint in both the pushed authorization request and the browser redirect.
 
 {% callout type="note" %}
 See [ePDS (extended PDS)](https://github.com/hypercerts-org/ePDS/blob/main/docs/architecture.md) for integration examples, handle mode configuration, and client metadata options. A ready-made skill that implements the full ePDS OAuth flow is available at `.agents/skills/epds-login/SKILL.md` in the [ePDS repository](https://github.com/hypercerts-org/ePDS).

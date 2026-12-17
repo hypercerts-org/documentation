@@ -41,7 +41,7 @@ Applications keep using AT Protocol OAuth. The details of the Entryway, and anyt
 
 ### Permissions
 
-During sign-in the application requests scopes, the permissions it wants. Hypercerts applications ask for `atproto`, the base scope every AT Protocol application needs, plus two permission sets: `include:org.hypercerts.authWrite` to write Hypercerts records and `include:app.certified.authWrite` to write Certified records such as profiles. The user sees and approves these on the sign-in screen.
+During sign-in the application requests scopes, the permissions it wants. For [sign-in alone](/client-integration/sign-in-with-certified), `atproto` is enough. Applications that publish records can also request `include:org.hypercerts.authWrite` to write Hypercerts records and `include:app.certified.authWrite` to write Certified records such as profiles. The user sees and approves these on the sign-in screen.
 
 ### Tokens and sessions
 
