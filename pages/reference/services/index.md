@@ -27,7 +27,7 @@ This section describes the services and tooling a project needs to integrate wit
 
 ## Running services
 
-All running endpoints are listed here and nowhere else, so there is one place to keep current as services are added or moved. **Production** is for live applications. Staging and test endpoints are listed when available; test instances may run development code and can be reset without notice.
+All running endpoints are listed here and nowhere else, so there is one place to keep current as services are added or moved. **Production** is for live applications. Staging and test endpoints are listed when available; test instances may run development code and can be reset without notice. Staging services use either a `dev.` hostname (`dev.certified.app`, `dev.groups.certified.app`, `dev.feed.hypercerts.dev`) or a `staging.` one (`relay.staging.hypercerts.dev`, `api.staging.hypercerts.dev`). Test hostnames contain `test`.
 
 ### Accounts and sign-in
 
@@ -37,7 +37,7 @@ All running endpoints are listed here and nowhere else, so there is one place to
 | Certified PDS | Staging | [`dev.certified.app`](https://dev.certified.app) | Staging "Sign in with Certified" (ePDS) |
 | Certified PDS | Test | `epds1.test.certified.app` | Development ePDS instance |
 | Certified PDS | Test | `pds1.test.certified.app` | Standard PDS backing the test group service |
-| Sign-in (auth) service | Production, staging | `auth.certified.one`, `auth.dev.certified.app` | Handles the email step of signing in; apps don't call it directly |
+| Sign-in (auth) service | Production, staging, test | `auth.certified.one`, `auth.dev.certified.app`, `auth.epds1.test.certified.app` | Handles the email step of signing in; apps don't call it directly |
 | certified.app | Production | [`certified.app`](https://certified.app) | Web app where people manage their Certified accounts |
 
 ### Group accounts
@@ -57,6 +57,18 @@ All running endpoints are listed here and nowhere else, so there is one place to
 | Jetstream | Production | `wss://jetstream.hypercerts.dev` |
 | Jetstream | Staging | `wss://jetstream.staging.hypercerts.dev` |
 | Hypercerts API | Production | [`api.hypercerts.dev`](https://api.hypercerts.dev) · [endpoint explorer](https://endpoints.api.hypercerts.dev) |
+| Hypercerts API | Staging | [`api.staging.hypercerts.dev`](https://api.staging.hypercerts.dev) |
+| Hypercerts API | Test | [`api.test.hypercerts.dev`](https://api.test.hypercerts.dev) |
+
+There is no test relay or test Jetstream. Each API instance reads new records live from a Jetstream and fills in existing records (backfill) from a relay; which PDSs it sees depends on which relay is behind them:
+
+| Hypercerts API | Live records from | Backfill from | Certified PDSs it receives |
+|---|---|---|---|
+| Production | Production Jetstream | Production relay | `certified.one`, `dev.certified.app` |
+| Staging | Staging Jetstream | Staging relay | `certified.one`, `dev.certified.app`, `epds1.test.certified.app` |
+| Test | Production Jetstream | Staging relay | Live: `certified.one`, `dev.certified.app`. Backfill also adds `epds1.test.certified.app` |
+
+The production relay follows the staging PDS, so staging accounts' records appear in the production API; the [labelers](/reference/services/labelers) mark likely test data. No relay follows `pds1.test.certified.app`. Besides the Certified PDSs, both relays follow other PDSs on the network, such as Bluesky's.
 
 ### Labels and feeds
 
@@ -66,6 +78,7 @@ All running endpoints are listed here and nowhere else, so there is one place to
 | Orglabeler | Production | [`orglabeler.hypercerts.dev`](https://orglabeler.hypercerts.dev/) | `orglabeler.certified.one` (`did:plc:pswneepkd5lesumj7ejmkbal`) |
 | Feed Service | Production | [`feed.hypercerts.dev`](https://feed.hypercerts.dev) | `did:web:feed.hypercerts.dev` |
 | Feed Service | Staging | [`dev.feed.hypercerts.dev`](https://dev.feed.hypercerts.dev) | `did:web:dev.feed.hypercerts.dev` |
+| Feed Service | Test | [`test.feed.hypercerts.dev`](https://test.feed.hypercerts.dev) | `did:web:test.feed.hypercerts.dev` |
 
 ### Status pages
 
