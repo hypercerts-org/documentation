@@ -27,40 +27,58 @@ This section describes the services and tooling a project needs to integrate wit
 
 ## Running services
 
-All running endpoints are listed here and nowhere else, so there is one place to keep current as services are added or moved. **Production** is for live applications. Staging and test endpoints are listed when available; test instances may run development code and can be reset without notice. Staging services use either a `dev.` hostname (`dev.certified.app`, `dev.groups.certified.app`, `dev.feed.hypercerts.dev`) or a `staging.` one (`relay.staging.hypercerts.dev`, `api.staging.hypercerts.dev`). Test hostnames contain `test`.
+All running endpoints are listed here and nowhere else, so there is one place to keep current as services are added or moved. The Foundation runs the stack in three environments:
 
-### Accounts and sign-in
+- **Production** is for live applications.
+- **Staging** is the last testing step before a change reaches production. Point your own staging environment here.
+- **Test** runs the newest code for Hypercerts core development. Data can be wiped and instances can change without notice.
 
-| Service | Environment | Endpoint | Notes |
-|---|---|---|---|
-| Certified PDS | Production | [`certified.one`](https://certified.one) | Production "Sign in with Certified" (ePDS) |
-| Certified PDS | Staging | [`dev.certified.app`](https://dev.certified.app) | Staging "Sign in with Certified" (ePDS) |
-| Certified PDS | Test | `epds1.test.certified.app` | Development ePDS instance |
-| Certified PDS | Test | `pds1.test.certified.app` | Standard PDS backing the test group service |
-| Sign-in (auth) service | Production, staging, test | `auth.certified.one`, `auth.dev.certified.app`, `auth.epds1.test.certified.app` | Handles the email step of signing in; apps don't call it directly |
-| certified.app | Production | [`certified.app`](https://certified.app) | Web app where people manage their Certified accounts |
+Hostnames don't always name the environment: staging services use either a `dev.` hostname (such as `dev.certified.app`) or a `staging.` one (such as `api.staging.hypercerts.dev`). Each table below lists one environment, and says which parts of the stack it doesn't have.
 
-### Group accounts
+### Production
 
-| Service | Environment | Endpoint | Service DID |
-|---|---|---|---|
-| Certified Group Service | Production | [`groups.certified.app`](https://groups.certified.app/health) | `did:web:groups.certified.app` |
-| Certified Group Service | Staging | [`dev.groups.certified.app`](https://dev.groups.certified.app/health) | `did:web:dev.groups.certified.app` |
-| Certified Group Service | Test | [`test.groups.certified.app`](https://test.groups.certified.app/health) | `did:web:test.groups.certified.app` |
-
-### Reading and discovery
-
-| Service | Environment | Endpoint |
+| Service | Endpoint | Notes |
 |---|---|---|
-| Hypercerts Relay | Production | `wss://relay.hypercerts.dev` |
-| Hypercerts Relay | Staging | `wss://relay.staging.hypercerts.dev` |
-| Jetstream | Production | `wss://jetstream.hypercerts.dev` |
-| Jetstream | Staging | `wss://jetstream.staging.hypercerts.dev` |
-| Hypercerts API | Production | [`api.hypercerts.dev`](https://api.hypercerts.dev) · [endpoint explorer](https://endpoints.api.hypercerts.dev) |
-| Hypercerts API | Staging | [`api.staging.hypercerts.dev`](https://api.staging.hypercerts.dev) |
-| Hypercerts API | Test | [`api.test.hypercerts.dev`](https://api.test.hypercerts.dev) |
+| Certified PDS | [`certified.one`](https://certified.one) | "Sign in with Certified" (ePDS) |
+| Sign-in (auth) service | `auth.certified.one` | Handles the email step of signing in; apps don't call it directly |
+| Certified Group Service | [`groups.certified.app`](https://groups.certified.app/health) | `did:web:groups.certified.app`; creates group accounts on `certified.one` |
+| Hypercerts Relay | `wss://relay.hypercerts.dev` | |
+| Jetstream | `wss://jetstream.hypercerts.dev` | |
+| Hypercerts API | [`api.hypercerts.dev`](https://api.hypercerts.dev) · [endpoint explorer](https://endpoints.api.hypercerts.dev) | |
+| Feed Service | [`feed.hypercerts.dev`](https://feed.hypercerts.dev) | `did:web:feed.hypercerts.dev` |
+| Activity Labeler | [`activitylabeler.hypercerts.dev`](https://activitylabeler.hypercerts.dev/) | `activitylabeler.certified.one` (`did:plc:antf7bsm6f4ohkqfdckefyt7`) |
+| Orglabeler | [`orglabeler.hypercerts.dev`](https://orglabeler.hypercerts.dev/) | `orglabeler.certified.one` (`did:plc:pswneepkd5lesumj7ejmkbal`) |
+| certified.app | [`certified.app`](https://certified.app) | Web app where people manage their Certified accounts |
 
-There is no test relay or test Jetstream. Each API instance reads new records live from a Jetstream and fills in existing records (backfill) from a relay; which PDSs it sees depends on which relay is behind them:
+### Staging
+
+| Service | Endpoint | Notes |
+|---|---|---|
+| Certified PDS | [`dev.certified.app`](https://dev.certified.app) | "Sign in with Certified" (ePDS) |
+| Sign-in (auth) service | `auth.dev.certified.app` | |
+| Certified Group Service | [`dev.groups.certified.app`](https://dev.groups.certified.app/health) | `did:web:dev.groups.certified.app`; creates group accounts on `dev.certified.app` |
+| Hypercerts Relay | `wss://relay.staging.hypercerts.dev` | |
+| Jetstream | `wss://jetstream.staging.hypercerts.dev` | |
+| Hypercerts API | [`api.staging.hypercerts.dev`](https://api.staging.hypercerts.dev) | |
+| Feed Service | [`dev.feed.hypercerts.dev`](https://dev.feed.hypercerts.dev) | `did:web:dev.feed.hypercerts.dev` |
+
+Staging has no labelers and no certified.app.
+
+### Test
+
+| Service | Endpoint | Notes |
+|---|---|---|
+| Certified PDS | `epds1.test.certified.app` | Development ePDS instance |
+| Sign-in (auth) service | `auth.epds1.test.certified.app` | |
+| Certified Group Service | [`test.groups.certified.app`](https://test.groups.certified.app/health) | `did:web:test.groups.certified.app`; creates group accounts on `epds1.test.certified.app` |
+| Hypercerts API | [`api.test.hypercerts.dev`](https://api.test.hypercerts.dev) | Reads from the production Jetstream and the staging relay; see below |
+| Feed Service | [`test.feed.hypercerts.dev`](https://test.feed.hypercerts.dev) | `did:web:test.feed.hypercerts.dev` |
+
+Test has no relay or Jetstream of its own, no public labelers and no certified.app. An older test PDS, `pds1.test.certified.app`, is still running; the test group service doesn't use it and no relay follows it.
+
+### Where each API gets its records
+
+Each API reads new records live from a Jetstream and fills in existing records (backfill) from a relay. Which PDSs it sees depends on which relay is behind them:
 
 | Hypercerts API | Live records from | Backfill from | Certified PDSs it receives |
 |---|---|---|---|
@@ -68,17 +86,7 @@ There is no test relay or test Jetstream. Each API instance reads new records li
 | Staging | Staging Jetstream | Staging relay | `certified.one`, `dev.certified.app`, `epds1.test.certified.app` |
 | Test | Production Jetstream | Staging relay | Live: `certified.one`, `dev.certified.app`. Backfill also adds `epds1.test.certified.app` |
 
-The production relay follows the staging PDS, so staging accounts' records appear in the production API; the [labelers](/reference/services/labelers) mark likely test data. No relay follows `pds1.test.certified.app`. Besides the Certified PDSs, both relays follow other PDSs on the network, such as Bluesky's.
-
-### Labels and feeds
-
-| Service | Environment | Endpoint | Identity |
-|---|---|---|---|
-| Activity Labeler | Production | [`activitylabeler.hypercerts.dev`](https://activitylabeler.hypercerts.dev/) | `activitylabeler.certified.one` (`did:plc:antf7bsm6f4ohkqfdckefyt7`) |
-| Orglabeler | Production | [`orglabeler.hypercerts.dev`](https://orglabeler.hypercerts.dev/) | `orglabeler.certified.one` (`did:plc:pswneepkd5lesumj7ejmkbal`) |
-| Feed Service | Production | [`feed.hypercerts.dev`](https://feed.hypercerts.dev) | `did:web:feed.hypercerts.dev` |
-| Feed Service | Staging | [`dev.feed.hypercerts.dev`](https://dev.feed.hypercerts.dev) | `did:web:dev.feed.hypercerts.dev` |
-| Feed Service | Test | [`test.feed.hypercerts.dev`](https://test.feed.hypercerts.dev) | `did:web:test.feed.hypercerts.dev` |
+The production relay follows the staging PDS, so staging accounts' records appear in the production API; the [labelers](/reference/services/labelers) mark likely test data. Besides the Certified PDSs, both relays follow other PDSs on the network, such as Bluesky's.
 
 ### Status pages
 
