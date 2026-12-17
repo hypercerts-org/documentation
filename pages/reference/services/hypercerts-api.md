@@ -65,4 +65,4 @@ Choose another read path when it better fits your use case:
 
 ## Status and source
 
-Production endpoint: [`api.hypercerts.dev`](https://api.hypercerts.dev). See [Hypercerts API releases](/releases/api) for the service's changelog, [Hypercerts API types releases](/releases/api-types) for the `@hypercerts-org/api` package, and the [API repository](https://github.com/hypercerts-org/api) for source code.
+Production endpoint: [`api.hypercerts.dev`](https://api.hypercerts.dev). Staging and test endpoints, and the data each one receives, are listed under [Running services](/reference/services#running-services). See [Hypercerts API releases](/releases/api) for the service's changelog, [Hypercerts API types releases](/releases/api-types) for the `@hypercerts-org/api` package, and the [API repository](https://github.com/hypercerts-org/api) for source code.
