@@ -22,7 +22,7 @@ An application built on Hypercerts typically does the following:
 5. Uses labels and feeds where they help.
 6. Displays connected records, showing who published each one.
 
-Step 2 can use the released Lexicon package and direct AT Protocol writes; the SDK remains under development. Step 4 can use the released [Hypercerts API](/reference/services/hypercerts-api). See [Services and tooling](/reference/services) for running service endpoints.
+Step 2 can use the released Lexicon package and direct AT Protocol writes; the SDK remains under development. For step 4, see how to [find an account by handle, DID or name](/reference/services/hypercerts-api#find-an-account), [page through search results](/reference/services/hypercerts-api#search-and-pagination) and [read batches and counts](/reference/services/hypercerts-api#read-batches-and-counts). See [Services and tooling](/reference/services) for running service endpoints.
 
 ## Available today
 
