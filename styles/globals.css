@@ -1551,6 +1551,44 @@ a.sidebar-link-active:hover {
   margin: 0;
 }
 
+/* Keep the reference chooser readable as a plain list in raw Markdown. */
+.layout-content #choose-an-interface + ul {
+  max-width: none;
+  padding: 0;
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.layout-content #choose-an-interface + ul li {
+  display: grid;
+  grid-template-columns: minmax(11rem, 30%) 1fr;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.layout-content #choose-an-interface + ul li p {
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+.layout-content #choose-an-interface + ul strong {
+  font-size: 1.05rem;
+  color: var(--color-text-heading);
+}
+
+@media (max-width: 700px) {
+  .layout-content #choose-an-interface + ul li {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .layout-content #services ~ .table-scroll td:last-child {
+    min-width: 0;
+    padding-right: var(--space-2);
+  }
+}
+
 /* Links inside content: the accent, always underlined, as on hypercerts.org */
 .layout-content article a {
   color: var(--color-link);
