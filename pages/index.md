@@ -44,17 +44,17 @@ Prepare your integration for real use.
 
 {% /docs-section %}
 
-{% docs-section title="Reference" href="/reference" icon="reference" description="Look up the details while you build: record schemas, the API and SDK, services, and supporting tools." %}
+{% docs-section title="Reference" href="/reference" icon="reference" description="Look up record schemas, service endpoints, and TypeScript packages." %}
 
 {% card-grid %}
 {% card-link title="Lexicon reference" href="/reference/lexicon-inventory" %}
 Find the schemas for Hypercerts and Certified records.
 {% /card-link %}
-{% card-link title="Hypercerts Lexicons" href="/lexicons/hypercerts-lexicons" %}
-See the schema, an example, and usage conventions for each record.
-{% /card-link %}
 {% card-link title="Services and endpoints" href="/reference/services" %}
 Find service environments and their details.
+{% /card-link %}
+{% card-link title="TypeScript packages" href="/reference/typescript" %}
+Choose the SDK, typed service calls, or record validation.
 {% /card-link %}
 {% card-link title="Glossary" href="/reference/glossary" %}
 Get a quick explanation of an unfamiliar term.

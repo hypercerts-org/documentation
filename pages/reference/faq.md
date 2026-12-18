@@ -11,7 +11,7 @@ A record that describes a piece of work: what was done, by whom, when, and where
 
 ## What is the difference between Hypercerts and Certified?
 
-Hypercerts is the protocol: the shared record formats for work, evidence, evaluations, and funding, and the conventions for using them. Certified is the identity service the Hypercerts Foundation operates around it: accounts, sign-in, group accounts, and record types for profiles, organizations, and badges. You can use Hypercerts without Certified, and Certified records can be used by applications that have nothing to do with funding. See [Services and tooling](/reference/services).
+Hypercerts is the protocol: the shared record formats for work, evidence, evaluations, and funding, and the conventions for using them. Certified is the identity service the Hypercerts Foundation operates around it: accounts, sign-in, group accounts, and record types for profiles, organizations, and badges. You can use Hypercerts without Certified, and Certified records can be used by applications that have nothing to do with funding. See [Services](/reference/services).
 
 ## How is this different from the previous (EVM-based) Hypercerts?
 
@@ -67,4 +67,4 @@ If you know a record's address, read it directly from the account's repository. 
 
 ## Can I build on Hypercerts today?
 
-Yes. The record formats are released, and you can sign users in, write records to their repositories, read them back, and follow changes through Jetstream. Use the [Hypercerts API](/reference/services/hypercerts-api) to query indexed records across accounts. The SDK is still under development. See [Client Integration](/client-integration) for integration guidance.
+Yes. The record formats are released, and you can sign users in, write records to their repositories, read them back, and follow changes through Jetstream. Use the [Hypercerts API](/reference/services/hypercerts-api) to query indexed records across accounts. The [TypeScript packages](/reference/typescript) include an SDK in beta. See [Client Integration](/client-integration) for integration guidance.

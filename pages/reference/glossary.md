@@ -125,7 +125,7 @@ Another name for an [activity claim](#activity-claim): a record describing a pie
 
 #### Hypercerts API
 
-The XRPC service applications use to query Hypercerts and Certified records across the network, served at [`api.hypercerts.dev`](https://api.hypercerts.dev). See [API and indexer](/reference/services/hypercerts-api) for how it works and the endpoint explorer.
+The XRPC service applications use to query Hypercerts and Certified records across the network, served at [`api.hypercerts.dev`](https://api.hypercerts.dev). See [Hypercerts API](/reference/services/hypercerts-api) for how it works and the endpoint explorer.
 
 #### Hypercerts Protocol
 
@@ -209,7 +209,7 @@ A record stating the rights or licensing terms attached to an activity. See [Rig
 
 #### SDK
 
-The Hypercerts library for creating, reading, and validating records from an application. It is under development. See [SDK](/reference/sdk).
+The [Hypercerts SDK](/reference/sdk) is a TypeScript library for publishing linked records in personal and group repositories. The AT Protocol version is in beta.
 
 #### Service auth token
 

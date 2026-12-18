@@ -1,0 +1,39 @@
+---
+title: CGS types
+description: Use @hypercerts-org/certified-group-service to list group memberships and call Certified Group Service methods from TypeScript.
+---
+
+# CGS types
+
+[`@hypercerts-org/certified-group-service`](https://www.npmjs.com/package/@hypercerts-org/certified-group-service) provides typed methods for the [Certified Group Service (CGS)](/reference/services/certified-group-service). Use it to manage members, roles, and API keys or to send record writes directly. To publish an activity for a group, you can also use the [SDK](/reference/sdk#write-for-an-organization).
+
+```bash
+pnpm add @hypercerts-org/certified-group-service @atproto/lex
+```
+
+## List a user's groups
+
+Start with the user's signed-in OAuth `session`. Ask their Personal Data Server (PDS) for a token for the membership method, then send it to CGS. This method lists memberships across groups, so it takes no `repo` parameter.
+
+```typescript
+import { Client } from "@atproto/lex";
+import { app, com } from "@hypercerts-org/certified-group-service";
+
+const pds = new Client(session);
+const cgs = new Client("https://groups.certified.app");
+const list = app.certified.groups.membership.list;
+
+const { token } = await pds.call(com.atproto.server.getServiceAuth, {
+  aud: "did:web:groups.certified.app",
+  lxm: list.main.nsid,
+});
+const { groups, cursor } = await cgs.call(
+  list,
+  { limit: 100 },
+  { headers: { authorization: `Bearer ${token}` } },
+);
+```
+
+Each entry has type `app.certified.groups.membership.list.GroupMembership`. If `cursor` is present, pass it with `limit` on the next call. Request a fresh token for every page.
+
+See [authentication and group targeting](/reference/services/certified-group-service#authentication), the [record write example](/reference/services/certified-group-service#using-it-from-your-application), [CGS API reference](https://github.com/hypercerts-org/certified-group-service/blob/main/docs/api-reference.md), and [CGS types releases](/releases/cgs-types).

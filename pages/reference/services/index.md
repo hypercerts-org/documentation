@@ -1,13 +1,13 @@
 ---
-title: Services and tooling
-description: The services and tooling in the Hypercerts stack, how they fit together, and every running endpoint.
+title: Services
+description: How Hypercerts services fit together and where to find production, staging, and test endpoints.
 ---
 
-# Services and tooling
+# Services
 
 Hypercerts records live in the repositories of the people and organizations who publish them, spread across many servers. A set of services, most of them operated by the Hypercerts Foundation, lets people sign in and publish records, and lets applications find and read them.
 
-This section describes the services and tooling a project needs to integrate with Hypercerts: what each does, how it works, and how your application uses it. Applications can query indexed records through the [Hypercerts API](/reference/services/hypercerts-api). The [SDK](/reference/sdk) is under development. Running your own copy of a service is outside the scope of this documentation for now; service pages link to their source code.
+For hostnames and service identifiers, jump to [Running services](#running-services). To choose a client library, see [TypeScript packages](/reference/typescript).
 
 {% stack-diagram /%}
 
@@ -15,15 +15,14 @@ This section describes the services and tooling a project needs to integrate wit
 
 | Component | What it does | Status |
 |---|---|---|
-| [certified.app](/reference/services/certified-app) | The web app where people create and manage their Certified account | Running |
+| [Hypercerts API](/reference/services/hypercerts-api) | Serves XRPC queries over a searchable view of Hypercerts and Certified records | Running |
+| [Certified Group Service](/reference/services/certified-group-service) | Lets several people manage one group account with different roles | Running |
+| [Feed Service](/reference/services/feed-service) | Serves ready-made feeds of recent Hypercerts activity | Running |
+| [Labelers](/reference/services/labelers) | Publish labels about records and accounts, such as "likely test data", that applications can query directly. <!-- Previously: Publish labels about records and accounts, such as "likely test data", that the Hypercerts API and applications can use --> | Running |
 | [Certified PDSs](/reference/services/certified-pdss) | Host Certified accounts and their records. A PDS (Personal Data Server) stores an account's repository of records. | Running |
 | [Entryway](/reference/services/entryway) | Signs users in to their Certified accounts | Under development; the Certified PDSs handle sign-in today |
-| [Certified Group Service](/reference/services/certified-group-service) | Lets several people manage one group account with different roles | Running |
 | [Relay and Jetstream](/reference/services/relay) | The relay collects record changes from PDSs across the network; Jetstream filters them down to Hypercerts and Certified records | Running |
-| [API and indexer](/reference/services/hypercerts-api) | Serves XRPC queries over a searchable view of Hypercerts and Certified records | Running |
-| [SDK](/reference/sdk) | Client library for working with Hypercerts records and the API | Under development |
-| [Labelers](/reference/services/labelers) | Publish labels about records and accounts, such as "likely test data", that applications can query directly. <!-- Previously: Publish labels about records and accounts, such as "likely test data", that the Hypercerts API and applications can use --> | Running |
-| [Feed Service](/reference/services/feed-service) | Serves ready-made feeds of recent Hypercerts activity | Running |
+| [certified.app](/reference/services/certified-app) | The web app where people create and manage their Certified account | Running |
 
 ## Running services
 

@@ -1,14 +1,14 @@
 ---
-title: API and indexer
+title: Hypercerts API
 description: How the Hypercerts API's indexing pipeline makes Hypercerts and Certified records searchable across the network.
 ---
 
-# API and indexer
+# Hypercerts API
 
 The Hypercerts API lets applications search and read Hypercerts and Certified records across accounts, without querying each account's PDS (Personal Data Server). It serves an indexed view over XRPC; the original records remain in their authors' repositories.
 
 {% callout type="info" title="Explore the API endpoints" %}
-Open the [Hypercerts API endpoint explorer](https://endpoints.api.hypercerts.dev) for the current list of methods, their parameters, response schemas, examples, and error cases.
+Open the [Hypercerts API endpoint explorer](https://endpoints.api.hypercerts.dev/) for methods, parameters, response schemas, examples, and errors. See [API types](/reference/typescript/api) for TypeScript imports and return types.
 {% /callout %}
 
 ## Where it fits

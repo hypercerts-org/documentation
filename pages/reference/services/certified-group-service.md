@@ -7,6 +7,10 @@ description: How the Certified Group Service lets several people manage one AT P
 
 The Certified Group Service (CGS) lets several people manage one AT Protocol account together, each signed in as themselves and each with their own role. An organization, lab, or project can publish Hypercerts records from a shared account without sharing a password. Use it when your application has teams that publish under one name.
 
+{% callout type="info" title="Call the group service" %}
+See the [CGS API reference](https://github.com/hypercerts-org/certified-group-service/blob/main/docs/api-reference.md) for methods and permissions, [CGS types](/reference/typescript/cgs) for typed calls, or the [SDK](/reference/sdk#write-for-an-organization) to publish on behalf of an organization.
+{% /callout %}
+
 ## Where it fits
 
 CGS sits between your application and the PDS (Personal Data Server, the server that stores an account's records) that hosts a group's account. Members sign in to their own accounts through their PDS today, and through the [Entryway](/reference/services/entryway) once it is released, and CGS writes to the group's account on a [Certified PDS](/reference/services/certified-pdss) or any other PDS. To everything downstream, a group looks like any other account. The [services overview](/reference/services) has the full diagram.
