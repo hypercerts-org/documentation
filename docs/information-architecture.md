@@ -47,7 +47,14 @@ Avoid typing version numbers or counts into prose. They go stale silently. Let t
 
 The overview page has the architecture diagram, a table of components, and **the only list of running endpoints**. Service pages link to it and do not repeat hostnames in tables.
 
-Service pages should introduce the service briefly, say where it fits, then give the implementation and integration facts a developer needs. Put essential AT Protocol context where it explains a specific behavior rather than in a separate background section. Link to canonical API and schema references instead of reproducing them. Keep examples short and remove repeated explanation; there is no target word count.
+Use the component page in Reference as the starting point for an integration. Apply the same pattern to the API, CGS and SDK, and to Views and Labeler as their interfaces settle:
+
+1. Say when to use it and where it fits. Link near the top to the generated reference, package, source and releases where available.
+2. Show the shortest working path, including prerequisites, authentication and permissions. Keep the environment list in Running services.
+3. Explain behaviour the types cannot express: consistency, ownership, failure and retry rules, and how to end a session, revoke access or remove test data where relevant.
+4. Link to the exact operation or module for signatures, schemas and examples. Keep multi-component walkthroughs in Client Integration.
+
+Review the repository README, package guides, integration notes and consumer examples when the component changes. Bring advice most integrators need into the site, checking it against the released code. Leave the originals in place for contributors and agents. Link out for specialist topics such as operating a deployment, migrating legacy clients or integrating a hardware signer. Do not copy a method catalog into the site.
 
 The pages are written for a project integrating with Hypercerts. Deploying or operating a service is out of scope; each page links to the service's repository for that.
 

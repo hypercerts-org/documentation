@@ -26,6 +26,8 @@ const result = await api.call(app.certified.actor.getActor, params);
 
 Replace `example.com` with the account's handle or DID (decentralized identifier). This example follows the API's [response validation guidance](/reference/services/hypercerts-api#from-typescript). With validation off, check fields before relying on them.
 
+Choose **TypeScript** on any query in the explorer. `$Params` describes parameters after defaults have been applied. When calling `Client.call` directly, you can omit defaulted fields. See [search and pagination](/reference/services/hypercerts-api#search-and-pagination) for how to reuse a cursor.
+
 ## Indexed view or record?
 
 An indexed view adds context to the original record. For example, `getActivity` returns an activity with its address, author, and indexing metadata. Use the view type for the whole result's `activity` field and the record type for the author's data:

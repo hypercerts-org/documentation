@@ -24,7 +24,7 @@ const cgs = new Client("https://groups.certified.app");
 const list = app.certified.groups.membership.list;
 
 const { token } = await pds.call(com.atproto.server.getServiceAuth, {
-  aud: "did:web:groups.certified.app",
+  aud: "did:web:groups.certified.app#certified_group_service",
   lxm: list.main.nsid,
 });
 const { groups, cursor } = await cgs.call(
@@ -35,5 +35,7 @@ const { groups, cursor } = await cgs.call(
 ```
 
 Each entry has type `app.certified.groups.membership.list.GroupMembership`. If `cursor` is present, pass it with `limit` on the next call. Request a fresh token for every page.
+
+`com.atproto.server.getServiceAuth` runs on the user's PDS. The package includes it for convenience. Call the `app.certified.*` methods on CGS. For unattended jobs, see [using an API key](/reference/services/certified-group-service#run-a-backend-job-with-an-api-key).
 
 See [authentication and group targeting](/reference/services/certified-group-service#authentication), the [record write example](/reference/services/certified-group-service#using-it-from-your-application), [CGS API reference](https://github.com/hypercerts-org/certified-group-service/blob/main/docs/api-reference.md), and [CGS types releases](/releases/cgs-types).

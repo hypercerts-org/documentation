@@ -8,7 +8,9 @@ description: How the Hypercerts API's indexing pipeline makes Hypercerts and Cer
 The Hypercerts API lets applications search and read Hypercerts and Certified records across accounts, without querying each account's PDS (Personal Data Server). It serves an indexed view over XRPC; the original records remain in their authors' repositories.
 
 {% callout type="info" title="Explore the API endpoints" %}
-Open the [Hypercerts API endpoint explorer](https://endpoints.api.hypercerts.dev/) for methods, parameters, response schemas, examples, and errors. See [API types](/reference/typescript/api) for TypeScript imports and return types.
+Open the [Hypercerts API endpoint explorer](https://endpoints.api.hypercerts.dev/) and choose **TypeScript** on any query to see the typed call alongside the HTTP examples. Check the selected server before trying a request.
+
+[API types](/reference/typescript/api) · [npm](https://www.npmjs.com/package/@hypercerts-org/api) · [Source](https://github.com/hypercerts-org/api) · [Service releases](/releases/api) · [Package releases](/releases/api-types)
 {% /callout %}
 
 ## Where it fits
@@ -27,7 +29,13 @@ An AT-URI identifies a record across edits. A CID identifies one version. For ex
 
 XRPC names each HTTP method with an NSID (Namespaced Identifier) at `/xrpc/<NSID>`. Queries use `GET` with URL parameters. The public read queries need no user session. Call them directly, or from TypeScript with the `@hypercerts-org/api` package below.
 
-For example, retrieve an activity by its full AT-URI. Replace the placeholders with the DID and record key of an activity available to the API:
+Start with a [list of activities](https://endpoints.api.hypercerts.dev/#tag/orghypercertsclaim/GET/xrpc/org.hypercerts.claim.listActivities). No credentials or setup are required:
+
+```bash
+curl 'https://api.hypercerts.dev/xrpc/org.hypercerts.claim.listActivities?limit=5'
+```
+
+Copy a `uri` from `activities` into the next request to [retrieve one activity](https://endpoints.api.hypercerts.dev/#tag/orghypercertsclaim/GET/xrpc/org.hypercerts.claim.getActivity). Use the same server for both calls:
 
 ```bash
 activity_uri='at://<author-did>/org.hypercerts.claim.activity/<record-key>'
@@ -51,11 +59,11 @@ This returns up to five accounts in `actors`. `totalCount` covers all matching a
 
 Search treats the query as a literal phrase, ignoring case. Encode spaces as `%20`: the API reads `+` as a literal plus sign. `searchActivities` and `searchCollections` also match inline long descriptions, but do not search linked documents.
 
-Use `sortBy=relevance` to rank matches across all pages, with exact names first. The default is `sortBy=createdAt`. To get the next page, send the returned `cursor` with the same query, filters and sort order. Start without a cursor when you change the sort order.
+Use `sortBy=relevance` to rank matches across all pages, with exact names first. The default is `sortBy=createdAt`. Pass the returned `cursor` back unchanged with the same query, filters and sort order. Stop when the response has no cursor. Discard the cursor when the search changes. Pages can reflect different points in time, so deduplicate by AT-URI if records can change while you page.
 
 ### Read batches and counts
 
-- **Fetch several records together.** On record lists that accept `uris`, repeat the parameter for up to 100 AT-URIs. Results follow the endpoint's sort order, not the order of the input. On `listBadgeAwards`, `uris` selects individual awards and `badgeUris` selects awards by definition.
+- **Fetch several records together.** On record lists that accept `uris`, repeat the parameter for up to 100 AT-URIs (`uris=…&uris=…`). Skip the request for an empty selection: omitting the filter returns an unrestricted list. Results follow the endpoint's sort order, not the order of the input. On `listBadgeAwards`, `uris` selects individual awards and `badgeUris` selects awards by definition.
 - **Count followed projects.** Call `listEntityFollowing` with `collectionTypes=project` and `includeTotal=true`. `totalCount` counts distinct projects across all pages.
 - **Count awards per badge.** Pass `includeAwardCount=true` to `listBadgeDefinitions`, `searchBadgeDefinitions` or `getBadgeDefinition`. Each definition's `awardCount` counts accepted and unanswered awards from permitted issuers, not distinct recipients.
 
@@ -73,13 +81,24 @@ import { org } from "@hypercerts-org/api";
 
 const api = new Client("https://api.hypercerts.dev", { validateResponse: false });
 
-const { activity } = await api.call(org.hypercerts.claim.getActivity, {
-  uri: "at://<author-did>/org.hypercerts.claim.activity/<record-key>",
-});
-console.log(activity.record.title);
+const list = org.hypercerts.claim.listActivities;
+const first = await api.call(list, { limit: 5 });
+for (const activity of first.activities) {
+  console.log(activity.uri, activity.record?.title);
+}
+if (first.cursor) {
+  const next = await api.call(list, { limit: 5, cursor: first.cursor });
+  console.log(next.activities.length);
+}
 ```
 
-`Client` validates responses against the lexicons by default. The API can still return some records that fail their lexicon, and one such record fails a whole list response, so turn response validation off for now (`validateResponse: false`) and read fields defensively. See the [package README](https://github.com/hypercerts-org/api/tree/main/packages/api#response-validation). The package's versions are listed under [Hypercerts API types releases](/releases/api-types).
+Reuse one `Client` per server. There is no session to close. The explorer examples use the client's default response validation. One invalid record can fail validation for a whole page. The [package guide](https://github.com/hypercerts-org/api/tree/main/packages/api#response-validation) recommends `validateResponse: false` for tolerant reads, as above. That skips runtime checks and schema defaults, so check the fields your application needs.
+
+### When a record is missing
+
+After a write, keep the URI and CID returned by the writer. Show the result immediately from that response. If the index has not caught up, retry briefly with increasing delays or read the record directly from its PDS.
+
+An empty list, a missing related record, or `RecordNotFound` does not prove deletion. The repository may be outside the index, or the indexer may have excluded a version that failed Lexicon validation. Check the source record before retrying further. Surface a failed request separately from a successful empty result.
 
 ### Other ways to read records
 
@@ -93,4 +112,4 @@ Choose another read path when it better fits your use case:
 
 ## Status and source
 
-Production endpoint: [`api.hypercerts.dev`](https://api.hypercerts.dev). Staging and test endpoints, and the data each one receives, are listed under [Running services](/reference/services#running-services). See [Hypercerts API releases](/releases/api) for the service's changelog, [Hypercerts API types releases](/releases/api-types) for the `@hypercerts-org/api` package, and the [API repository](https://github.com/hypercerts-org/api) for source code.
+See [Running services](/reference/services#running-services) for production, staging and test endpoints and the data each one receives. The service and the TypeScript package have separate version numbers.
