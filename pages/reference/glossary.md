@@ -209,7 +209,7 @@ A record stating the rights or licensing terms attached to an activity. See [Rig
 
 #### SDK
 
-The [Hypercerts SDK](/reference/sdk) is a TypeScript library for publishing linked records in personal and group repositories. The AT Protocol version is in beta.
+The [Hypercerts SDK](/reference/sdk) is a TypeScript library for publishing linked records in personal and group repositories on AT Protocol.
 
 #### Service auth token
 

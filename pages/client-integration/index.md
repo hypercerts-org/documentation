@@ -16,7 +16,7 @@ The [Hypercerts API](/reference/services/hypercerts-api) is available for produc
 An application built on Hypercerts typically does the following:
 
 1. Signs the user in with their AT Protocol account and asks for the permissions it needs.
-2. Creates records with the [SDK beta](/reference/sdk) or directly with [Lexicon types](/reference/typescript/lexicon).
+2. Creates records with the [Hypercerts SDK](/reference/sdk) or directly with [Lexicon types](/reference/typescript/lexicon).
 3. Stores them in the user's Personal Data Server (PDS), the server that hosts the account's records.
 4. Reads and discovers records through the Hypercerts API.
 5. Uses labels and feeds where they help.

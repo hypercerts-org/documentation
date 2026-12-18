@@ -1,3 +1,17 @@
+references:
+  api:
+    package: '@hypercerts-org/api'
+    artifact: https://endpoints.api.hypercerts.dev/openapi.json
+    tags: [latest]
+  cgs:
+    package: '@hypercerts-org/certified-group-service'
+    artifact: https://endpoints.cgs.hypercerts.dev/openapi.json
+    tags: [latest]
+  sdk:
+    package: '@hypercerts-org/sdk'
+    artifact: https://sdk.hypercerts.dev/reference.json
+    tags: [latest, beta]
+
 sources:
   - id: hypercerts-lexicon-changelog
     title: Hypercerts Lexicon changelog

@@ -5,6 +5,8 @@ description: Use @hypercerts-org/certified-group-service to list group membershi
 
 # CGS types
 
+{% cgs-versions /%}
+
 [`@hypercerts-org/certified-group-service`](https://www.npmjs.com/package/@hypercerts-org/certified-group-service) provides typed methods for the [Certified Group Service (CGS)](/reference/services/certified-group-service). Use it to manage members, roles, and API keys or to send record writes directly. To publish an activity for a group, you can also use the [SDK](/reference/sdk#write-for-an-organization).
 
 ```bash

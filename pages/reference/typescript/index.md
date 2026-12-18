@@ -11,7 +11,7 @@ If you're building an application that publishes activities and searches for the
 
 | I want to… | Package |
 |---|---|
-| Create or update activities, projects, and related records | [`@hypercerts-org/sdk`](/reference/sdk) (beta) |
+| Create or update activities, projects, and related records | [`@hypercerts-org/sdk`](/reference/sdk) |
 | Publish on behalf of an organization | [SDK with a group repository](/reference/sdk#write-for-an-organization) |
 | Search accounts or read indexed records | [`@hypercerts-org/api`](/reference/typescript/api) |
 | List a user's groups, manage roles, or call the Certified Group Service directly | [`@hypercerts-org/certified-group-service`](/reference/typescript/cgs) |
