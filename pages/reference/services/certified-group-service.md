@@ -10,7 +10,7 @@ The Certified Group Service (CGS) lets several people manage one AT Protocol acc
 {% callout type="info" title="Call the group service" %}
 Use the [SDK](/reference/sdk#write-for-an-organization) to publish activities and projects for a group. Use [CGS types](/reference/typescript/cgs) to manage membership, control access or send individual repository operations.
 
-Open the [CGS endpoint explorer](https://cgs-endpoints.vercel.app/) for permissions, request bodies and TypeScript examples. Choose a server and copy the example into your application. The explorer does not send requests.
+Open the [CGS endpoint explorer](https://endpoints.cgs.hypercerts.dev/) for permissions, request bodies and TypeScript examples. Choose a server and copy the example into your application. The explorer does not send requests.
 
 [npm](https://www.npmjs.com/package/@hypercerts-org/certified-group-service) · [Source](https://github.com/hypercerts-org/certified-group-service) · [Service releases](/releases/cgs) · [Package releases](/releases/cgs-types)
 {% /callout %}
@@ -126,7 +126,7 @@ To rotate a key, issue a replacement, switch the job and verify it works. Then c
 
 ### Writing several records together
 
-Use [`app.certified.group.repo.applyWrites`](https://cgs-endpoints.vercel.app/#tag/appcertifiedgrouprepo/POST/xrpc/app.certified.group.repo.applyWrites) when related changes must succeed or fail together. For example, an admin can update a group's profile and organization details in one request. Send up to 200 operations in `writes` for the same repository. Use the full `$type` for each operation, for example `app.certified.group.repo.applyWrites#create` for a new record. Use `#update` or `#delete` in place of `#create` for an existing record.
+Use [`app.certified.group.repo.applyWrites`](https://endpoints.cgs.hypercerts.dev/#tag/appcertifiedgrouprepo/POST/xrpc/app.certified.group.repo.applyWrites) when related changes must succeed or fail together. For example, an admin can update a group's profile and organization details in one request. Send up to 200 operations in `writes` for the same repository. Use the full `$type` for each operation, for example `app.certified.group.repo.applyWrites#create` for a new record. Use `#update` or `#delete` in place of `#create` for an existing record.
 
 CGS checks each write against the caller's role and, for API keys, the scope for that collection and action. If any write is unauthorized, CGS rejects the whole batch with `403` before sending it to the PDS. Otherwise the PDS commits all the changes together or none of them.
 
