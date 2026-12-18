@@ -6,6 +6,7 @@ import { useRouter } from 'next/router';
 import { Sidebar } from './Sidebar';
 import { TableOfContents } from './TableOfContents';
 import { getNavigationSection, getPrevNext, navigation } from '../lib/navigation';
+import { pageJsonLd, serializeJsonLd } from '../lib/structured-data.mjs';
 import { LastUpdated } from './LastUpdated';
 import { Breadcrumbs } from './Breadcrumbs';
 import { ThemeToggle } from './ThemeToggle';
@@ -56,25 +57,10 @@ export default function Layout({ children, frontmatter }) {
   const description = frontmatter?.description || DEFAULT_DESCRIPTION;
   const canonicalUrl = `${SITE_URL}${currentPath === '/' ? '' : currentPath}`;
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': isLanding ? 'WebPage' : 'TechArticle',
-    headline: title || SITE_NAME,
-    description,
-    url: canonicalUrl,
-    publisher: {
-      '@type': 'Organization',
-      name: SITE_NAME,
-      logo: {
-        '@type': 'ImageObject',
-        url: `${SITE_URL}/images/hypercerts_logo.png`,
-      },
-    },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': canonicalUrl,
-    },
-  };
+  // Pages without frontmatter, such as the 404 page, get no structured data.
+  const jsonLd = frontmatter
+    ? pageJsonLd({ siteUrl: SITE_URL, siteName: SITE_NAME, navigation, path: currentPath, title, description })
+    : null;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -267,10 +253,12 @@ export default function Layout({ children, frontmatter }) {
         <meta name="twitter:image" content={OG_IMAGE} />
 
         {/* JSON-LD structured data */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        {jsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+          />
+        )}
 
         <script
           dangerouslySetInnerHTML={{
