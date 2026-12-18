@@ -4,6 +4,19 @@
   "framework": "nextjs",
   "redirects": [
     {
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": {
+            "eq": "hypercerts-v02-documentation.vercel.app"
+          }
+        }
+      ],
+      "destination": "https://docs.hypercerts.org/:path",
+      "permanent": true
+    },
+    {
       "source": "/changes",
       "destination": "/releases",
       "permanent": true
@@ -40,7 +53,7 @@
     },
     {
       "source": "/getting-started/working-with-evaluations",
-      "destination": "/client-integration",
+      "destination": "/core-concepts/evaluations",
       "permanent": true
     },
     {
@@ -60,7 +73,7 @@
     },
     {
       "source": "/raw/getting-started/working-with-evaluations.md",
-      "destination": "/raw/client-integration.md",
+      "destination": "/raw/core-concepts/evaluations.md",
       "permanent": true
     },
     {
@@ -71,6 +84,206 @@
     {
       "source": "/raw/tools/hyperboards.md",
       "destination": "/raw/reference.md",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/what-is-hypercerts",
+      "destination": "/core-concepts/what-is-hypercerts",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/why-atproto",
+      "destination": "/core-concepts/why-at-protocol",
+      "permanent": true
+    },
+    {
+      "source": "/core-concepts/why-atproto",
+      "destination": "/core-concepts/why-at-protocol",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/why-were-building-hypercerts",
+      "destination": "/guide",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/why-we-need-hypercerts",
+      "destination": "/guide",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/how-hypercerts-work",
+      "destination": "/core-concepts/hypercerts-core-data-model",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/hypercerts-core-data-model",
+      "destination": "/core-concepts/hypercerts-core-data-model",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/introduction-to-impact-claims",
+      "destination": "/core-concepts/hypercerts-core-data-model",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/the-impact-and-work-space",
+      "destination": "/core-concepts/cel-work-scopes",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/defining-work-scopes",
+      "destination": "/core-concepts/cel-work-scopes",
+      "permanent": true
+    },
+    {
+      "source": "/deep-dive-the-work-scope",
+      "destination": "/core-concepts/cel-work-scopes",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/common-use-cases",
+      "destination": "/core-concepts/common-use-cases",
+      "permanent": true
+    },
+    {
+      "source": "/tutorials/common-use-cases",
+      "destination": "/core-concepts/common-use-cases",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/what-is-certified",
+      "destination": "/reference/services/certified-app",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/what-is-certified",
+      "destination": "/reference/services/certified-app",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/account-and-identity",
+      "destination": "/architecture/account-and-identity",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/the-hypercerts-infrastructure",
+      "destination": "/core-concepts/why-at-protocol",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/infrastructure/portability-and-scaling",
+      "destination": "/architecture/portability-and-scaling",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/infrastructure/indexers-and-discovery",
+      "destination": "/architecture/portability-and-scaling",
+      "permanent": true
+    },
+    {
+      "source": "/architecture/indexers-and-discovery",
+      "destination": "/architecture/portability-and-scaling",
+      "permanent": true
+    },
+    {
+      "source": "/raw/architecture/indexers-and-discovery.md",
+      "destination": "/raw/architecture/portability-and-scaling.md",
+      "permanent": true
+    },
+    {
+      "source": "/architecture/funding-and-tokenization",
+      "destination": "/core-concepts/funding-and-value-flow",
+      "permanent": true
+    },
+    {
+      "source": "/architecture/planned-funding-and-tokenization",
+      "destination": "/core-concepts/funding-and-value-flow",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/infrastructure/blockchain-integration",
+      "destination": "/core-concepts/funding-and-value-flow",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/installing-the-sdk",
+      "destination": "/client-integration",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/creating-your-first-hypercert",
+      "destination": "/client-integration",
+      "permanent": true
+    },
+    {
+      "source": "/tutorials/creating-your-first-hypercert",
+      "destination": "/client-integration",
+      "permanent": true
+    },
+    {
+      "source": "/tutorials/working-with-evaluations",
+      "destination": "/core-concepts/evaluations",
+      "permanent": true
+    },
+    {
+      "source": "/reference/building-on-hypercerts",
+      "destination": "/getting-started/building-on-hypercerts",
+      "permanent": true
+    },
+    {
+      "source": "/reference/testing-and-deployment",
+      "destination": "/getting-started/testing-and-deployment",
+      "permanent": true
+    },
+    {
+      "source": "/reference/testing-and-security",
+      "destination": "/getting-started/testing-and-deployment",
+      "permanent": true
+    },
+    {
+      "source": "/reference/error-handling",
+      "destination": "/getting-started/testing-and-deployment",
+      "permanent": true
+    },
+    {
+      "source": "/lexicons/general-lexicons",
+      "destination": "/lexicons/certified-lexicons",
+      "permanent": true
+    },
+    {
+      "source": "/lexicons/general-lexicons/location",
+      "destination": "/lexicons/certified-lexicons/location",
+      "permanent": true
+    },
+    {
+      "source": "/lexicons/general-lexicons/shared-defs",
+      "destination": "/lexicons/hypercerts-lexicons/shared-defs",
+      "permanent": true
+    },
+    {
+      "source": "/lexicons/hypercerts-lexicons/evidence",
+      "destination": "/lexicons/hypercerts-lexicons/attachment",
+      "permanent": true
+    },
+    {
+      "source": "/reference/release-notes-v0-11-0",
+      "destination": "/releases/lexicon",
+      "permanent": true
+    },
+    {
+      "source": "/raw/reference/release-notes-v0-11-0.md",
+      "destination": "/raw/releases/lexicon.md",
+      "permanent": true
+    },
+    {
+      "source": "/tools/sdk",
+      "destination": "/reference/sdk",
+      "permanent": true
+    },
+    {
+      "source": "/tools/hyperboard",
+      "destination": "/reference",
       "permanent": true
     },
     {
@@ -222,6 +435,17 @@
       "source": "/raw/reference/releases.md",
       "destination": "/raw/releases/lexicon.md",
       "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/raw/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "rewrites": [

@@ -12,6 +12,7 @@ import { ThemeToggle } from './ThemeToggle';
 import { SearchDialog } from './SearchDialog';
 import { AnnouncementBanner } from './AnnouncementBanner';
 import { CopyRawButton } from './CopyRawButton';
+import noindexPages from '../lib/noindex-pages.json';
 
 const SITE_URL = 'https://docs.hypercerts.org';
 const SITE_NAME = 'Hypercerts Documentation';
@@ -55,6 +56,8 @@ export default function Layout({ children, frontmatter }) {
     : `${title} - ${SITE_NAME}`;
   const description = frontmatter?.description || DEFAULT_DESCRIPTION;
   const canonicalUrl = `${SITE_URL}${currentPath === '/' ? '' : currentPath}`;
+  // Pages that stay reachable but are kept out of search engines (and the sitemap).
+  const noindex = noindexPages.includes(currentPath);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -249,6 +252,7 @@ export default function Layout({ children, frontmatter }) {
         <link rel="apple-touch-icon" href="/images/hypercerts_logo.png" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content={description} />
+        {noindex && <meta name="robots" content="noindex" />}
         <link rel="canonical" href={canonicalUrl} />
 
         {/* Open Graph */}
