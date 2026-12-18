@@ -25,7 +25,8 @@
     "id": "sdk",
     "title": "Hypercerts SDK",
     "path": "/releases/sdk",
-    "description": "The new SDK is under development; no package release is available yet."
+    "description": "TypeScript operations for publishing linked records in personal and group repositories.",
+    "unreleasedLabel": "Beta"
   },
   {
     "id": "cgs",

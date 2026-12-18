@@ -31,7 +31,7 @@ Each record type has a page with the same sections:
 
 ## Validate records before writing
 
-The Hypercerts lexicons are published as the `@hypercerts-org/lexicon` package. It exports a schema and TypeScript type for every lexicon, for use with the [`@atproto/lex`](https://www.npmjs.com/package/@atproto/lex) client. Use them to type records and validate them before creating or updating them on a PDS.
+The Hypercerts lexicons are published as the [`@hypercerts-org/lexicon`](/reference/typescript/lexicon) package. It exports a schema and TypeScript type for every lexicon, for use with the [`@atproto/lex`](https://www.npmjs.com/package/@atproto/lex) client. Use them to type records and validate them before creating or updating them on a PDS.
 
 ```bash
 pnpm add @hypercerts-org/lexicon @atproto/lex

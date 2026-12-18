@@ -15,7 +15,7 @@ The site has four sections, each with its own sidebar. The root page is a short 
 
 The Guide, the Lexicons, the API and SDK, and the release history together describe the protocol. There is no separate formal specification.
 
-Navigation is defined in `lib/navigation.js`. A section's entries can be grouped under an uppercase subsection heading with a `group` entry, as Reference does for Lexicons and Services and tooling. The SDK has its own page within Services and tooling, not a separate subsection.
+Navigation is defined in `lib/navigation.js`. Reference groups pages under Lexicons, Services, TypeScript, and Other (Glossary and FAQ). The SDK is under TypeScript and keeps its original `/reference/sdk` URL.
 
 ## Guide
 
@@ -43,7 +43,7 @@ The schema section contains only a marker, `{% lexicon-schema nsid="..." /%}`. A
 
 Avoid typing version numbers or counts into prose. They go stale silently. Let the generated line on each Lexicon page and the badges on Releases carry the version, and link to Releases where a reader needs it. When a release adds a record type, add it to the Lexicon inventory and give it a page.
 
-### Services and tooling
+### Services
 
 The overview page has the architecture diagram, a table of components, and **the only list of running endpoints**. Service pages link to it and do not repeat hostnames in tables.
 
@@ -51,9 +51,9 @@ Service pages should introduce the service briefly, say where it fits, then give
 
 The pages are written for a project integrating with Hypercerts. Deploying or operating a service is out of scope; each page links to the service's repository for that.
 
-### API and SDK
+### TypeScript packages
 
-The API and indexer service page gives a quickstart and links to the hosted endpoint explorer for the current method schemas; it does not duplicate the full method catalog. The SDK remains under development, so its page describes what is available in the meantime.
+The packages overview helps readers choose by task. Give each package a short page with installation, imports, and a typed example. Link to the corresponding service or Lexicon page for behaviour and to the independently hosted reference for the full method catalog when available. Keep the SDK beta install tag explicit while `latest` points to the deprecated SDK.
 
 ## Releases
 
@@ -122,13 +122,13 @@ Applies to the Certified Group Service, Relay and Jetstream, Feed Service, Label
 - [ ] If an endpoint, hostname, or service identity changed, update **Running services** on `pages/reference/services/index.md`. That is the only place endpoints are listed.
 - [ ] If the change affects how applications integrate, update the relevant Client Integration page.
 
-### A component's first release
+### A component's first stable release
 
-Applies today to the SDK and Entryway, which remain **Under development**. The Hypercerts API's changelog and release metadata are imported from its repository.
+The SDK has a beta release. Its `unreleasedLabel` is **Beta** until stable release tracking is enabled. Entryway remains **Under development**.
 
 - [ ] Register its changelog in `docs-sources.yml` with `trackRelease: true`, set its `sourceId` in `lib/release-components.json`, and replace its page under `pages/releases/` with an `externalDoc` wrapper. [Build-time changelog imports](remote-markdown.md) has the steps.
-- [ ] Replace its placeholder page with real content: `pages/reference/sdk.md` or `pages/reference/services/entryway.md`. Split it into several pages and add them to `lib/navigation.js` if needed.
-- [ ] Update its row in the components table and in **Running services** on the services overview.
+- [ ] Update the package or service page. For the SDK, check npm tags, remove the beta label and update installation instructions when `latest` moves.
+- [ ] For a service, update its row in the components table and in **Running services** on the services overview.
 - [ ] Search the pages for "under development" and for the component's name, and update what is no longer true: the Client Integration info box and integration path, the Hypercerts API service page, the Glossary, and the FAQ.
 - [ ] Add the Client Integration guides the release makes possible.
 - [ ] For the Entryway: update the sign-in descriptions on the Certified PDSs, certified.app, and Account & Identity pages, and remove the remaining ePDS references.

@@ -8,7 +8,7 @@ description: Build applications that create, store, discover, and display Hyperc
 This section shows how to build an application on Hypercerts: signing users in, writing records, and reading them back.
 
 {% callout type="info" title="Start with the API reference" %}
-The Hypercerts API is available for production reads. Use the [API and indexer page](/reference/services/hypercerts-api) and its linked endpoint explorer to query indexed records. The SDK and additional step-by-step integration guides are still in development; the pages below cover the integration patterns available today.
+The [Hypercerts API](/reference/services/hypercerts-api) is available for production reads. Try a query in the [endpoint explorer](https://endpoints.api.hypercerts.dev/) or choose a [TypeScript package](/reference/typescript) for your application.
 {% /callout %}
 
 ## The integration path
@@ -16,13 +16,13 @@ The Hypercerts API is available for production reads. Use the [API and indexer p
 An application built on Hypercerts typically does the following:
 
 1. Signs the user in with their AT Protocol account and asks for the permissions it needs.
-2. Creates records with the Hypercerts SDK.
+2. Creates records with the [SDK beta](/reference/sdk) or directly with [Lexicon types](/reference/typescript/lexicon).
 3. Stores them in the user's Personal Data Server (PDS), the server that hosts the account's records.
 4. Reads and discovers records through the Hypercerts API.
 5. Uses labels and feeds where they help.
 6. Displays connected records, showing who published each one.
 
-Step 2 can use the released Lexicon package and direct AT Protocol writes; the SDK remains under development. For step 4, see how to [find an account by handle, DID or name](/reference/services/hypercerts-api#find-an-account), [page through search results](/reference/services/hypercerts-api#search-and-pagination) and [read batches and counts](/reference/services/hypercerts-api#read-batches-and-counts). See [Services and tooling](/reference/services) for running service endpoints.
+For step 4, see how to [find an account by handle, DID or name](/reference/services/hypercerts-api#find-an-account), [page through search results](/reference/services/hypercerts-api#search-and-pagination) and [read batches and counts](/reference/services/hypercerts-api#read-batches-and-counts). See [Running services](/reference/services#running-services) for endpoints.
 
 ## Available today
 
