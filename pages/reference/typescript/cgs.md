@@ -38,4 +38,4 @@ Each entry has type `app.certified.groups.membership.list.GroupMembership`. If `
 
 `com.atproto.server.getServiceAuth` runs on the user's PDS. The package includes it for convenience. Call the `app.certified.*` methods on CGS. For unattended jobs, see [using an API key](/reference/services/certified-group-service#run-a-backend-job-with-an-api-key).
 
-See [authentication and group targeting](/reference/services/certified-group-service#authentication), the [record write example](/reference/services/certified-group-service#using-it-from-your-application), [CGS API reference](https://github.com/hypercerts-org/certified-group-service/blob/main/docs/api-reference.md), and [CGS types releases](/releases/cgs-types).
+Choose **TypeScript** in the [CGS endpoint explorer](https://endpoints.cgs.hypercerts.dev/) for a typed call for each method. See [authentication and group targeting](/reference/services/certified-group-service#authentication), the [record write example](/reference/services/certified-group-service#using-it-from-your-application), and [CGS types releases](/releases/cgs-types).
