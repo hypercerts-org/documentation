@@ -8,18 +8,14 @@ description: How the Certified Group Service lets several people manage one AT P
 The Certified Group Service (CGS) lets several people manage one AT Protocol account together, each signed in as themselves and each with their own role. An organization, lab, or project can publish Hypercerts records from a shared account without sharing a password. Use it when your application has teams that publish under one name.
 
 {% callout type="info" title="Call the group service" %}
-See the [CGS API reference](https://github.com/hypercerts-org/certified-group-service/blob/main/docs/api-reference.md) for methods and permissions, [CGS types](/reference/typescript/cgs) for typed calls, or the [SDK](/reference/sdk#write-for-an-organization) to publish on behalf of an organization.
+Use the [SDK](/reference/sdk#write-for-an-organization) to publish activities and projects for a group. Use [CGS types](/reference/typescript/cgs) to manage membership, control access or send individual repository operations.
+
+[CGS API reference](https://github.com/hypercerts-org/certified-group-service/blob/main/docs/api-reference.md) · [npm](https://www.npmjs.com/package/@hypercerts-org/certified-group-service) · [Source](https://github.com/hypercerts-org/certified-group-service) · [Service releases](/releases/cgs) · [Package releases](/releases/cgs-types)
 {% /callout %}
 
 ## Where it fits
 
 CGS sits between your application and the PDS (Personal Data Server, the server that stores an account's records) that hosts a group's account. Members sign in to their own accounts through their PDS today, and through the [Entryway](/reference/services/entryway) once it is released, and CGS writes to the group's account on a [Certified PDS](/reference/services/certified-pdss) or any other PDS. To everything downstream, a group looks like any other account. The [services overview](/reference/services) has the full diagram.
-
-## AT Protocol background
-
-In AT Protocol, an account's records live in its repository, and a repository has a single owner. Records are signed with the account's key, and every write is authorized with the account's credentials. The protocol has no notion of a second person with partial rights: whoever holds the credentials can do everything. Sharing one password across a team gives everyone full access and leaves no trace of who did what.
-
-Two protocol features make a better answer possible. A **service auth token** is a short-lived JWT (JSON Web Token, a signed JSON document) that a user's PDS issues on request. It states who the caller is, which service the token is for (`aud`), and which method it allows (`lxm`). Any service can check it against the public key in the caller's DID document, the public description of an account that its DID (permanent account ID) resolves to. Users can therefore prove who they are to a third-party service without a separate login. **Service proxying** builds on this: an application sends a request to the user's PDS with an `atproto-proxy` header naming another service, and the PDS forwards it with a service auth token attached.
 
 ## How it works
 
@@ -30,7 +26,7 @@ A group is an ordinary account whose credentials CGS holds, encrypted, so that n
 3. Forwards an authorized write or file upload to the group's PDS.
 4. Records the operation, or the denial, in the group's audit log.
 
-Reads don't go through CGS. The group's PDS serves them, as for any account.
+Read public records from the group's PDS or the [Hypercerts API](/reference/services/hypercerts-api). Ask CGS for private group information such as membership and audit history.
 
 ### Roles and permissions
 
@@ -44,22 +40,31 @@ There are three roles. Each has every permission of the one before it.
 
 CGS tracks who authored ordinary records. **Only admins and owners** can create, update or delete records in `app.bsky.actor.profile`, `app.certified.actor.profile` and `app.certified.actor.organization`, regardless of who created them. This applies to single writes and batches.
 
-Nobody can act on someone with an equal or higher role, so an admin cannot remove another admin. Ownership changes hands only through a transfer that the owner proposes and the new owner accepts. The [API reference](https://github.com/hypercerts-org/certified-group-service/blob/main/docs/api-reference.md) has the full rules.
+An admin cannot remove another admin. The owner can propose a transfer to an existing member. That member must accept with a fresh service token, even if they already have an API key. Transferring the CGS role does not transfer recovery credentials for the underlying account.
 
 ### Authentication
 
-Members authenticate with a service auth token. For direct calls, set `aud` to the CGS service DID (`did:web:<cgs-host>`) and `lxm` to the method being called. With granular OAuth `rpc:` scopes, use `did:web:<cgs-host>#certified_group_service` as the audience. A token works once and for at most 120 seconds.
+Choose a [CGS instance](/reference/services#running-services) and keep its URL and service DID together. Three identities matter:
+
+- **Who is calling?** The member [signs in](/client-integration/sign-in-with-certified) to their own PDS. That PDS signs a short-lived service token (JWT) for the member.
+- **Who receives the call?** The token's audience (`aud`) is the CGS service DID. Its `lxm` is the exact method name. Ask for a new token for each call, including retries and subsequent pages. Tokens are single-use and last at most two minutes.
+- **Which group?** Send the group's DID or handle in `repo`. Prefer the DID because it stays the same when the handle changes. Using the group DID as the audience is [deprecated](https://github.com/hypercerts-org/certified-group-service/blob/main/docs/aud-migration.md).
+
+Sign-in alone grants no write access. For granular OAuth, request an `rpc:` scope per method. For example, to list members on production, request `rpc:app.certified.group.member.list?aud=did:web:groups.certified.app%23certified_group_service`. Use the unescaped `did:web:groups.certified.app#certified_group_service` when asking the PDS for the token. CGS also accepts a bare service DID.
 
 For backend jobs, a member can create an API key for one group. Send it in the `X-API-Key` header. A key is limited by its scopes and by its creator's current role.
 
 Where you send the group's DID or handle depends on how you authenticate:
 
-- **Service token:** For JSON record writes, put `repo` in the request body. For queries and blob uploads, use the query string.
+- **Service token:** For group-scoped JSON procedures, put `repo` in the request body. For queries, blob uploads and the bodyless `group.destroy`, use the query string. Registration, import and listing your groups take no `repo`.
 - **API key:** Always send `?repo=<handle-or-did>`, even for writes. CGS checks the key before reading the body. If the method also takes `repo` in the body, both values must identify the same group. With the TypeScript client, pass the query parameter in the call options: `{ params: { repo: groupDid }, headers: { "X-API-Key": apiKey } }`.
 
 ### How a group is created
 
-`app.certified.group.register` creates a new account for the group and makes the caller its first owner. `app.certified.group.import` brings an existing account under CGS, on whichever PDS already hosts it, using an app password that the account's holder supplies and can revoke. The owner role governs membership inside CGS, which is not the same as controlling the underlying account. `app.certified.group.destroy` removes the group from CGS and leaves the account and its records on the PDS.
+- **New account:** Call `app.certified.group.register` with a short handle and the caller's DID as `ownerDid`. Supply a recovery email if the owner needs to recover the PDS account. Save the returned `groupDid` and the CGS URL.
+- **Existing account:** Call `app.certified.group.import` from a session for the **account being imported**. Its PDS must sign the token. Supply that account's revocable app password and confirm the intended `ownerDid` with the user. The owner may be a different person. Import leaves the DID document unchanged, so keep the service URL.
+
+For an existing group, start by [listing the signed-in user's groups](/reference/typescript/cgs). A registered group's DID document can also advertise its CGS URL in the `certified_group` service entry. It may take time for resolvers to see that entry after registration.
 
 ## Using it from your application
 
@@ -74,6 +79,8 @@ The recommended path is a direct call from your backend:
 pnpm add @hypercerts-org/certified-group-service @atproto/lex
 ```
 
+For this example, `groupDid` identifies a group the user belongs to. `activityRecord` is a complete [activity record](/lexicons/hypercerts-lexicons/activity-claim), including its `$type`. To build the record from a title and description instead, use the [SDK](/reference/sdk#write-for-an-organization).
+
 ```typescript
 import { Client } from "@atproto/lex";
 import { app, com } from "@hypercerts-org/certified-group-service";
@@ -85,7 +92,7 @@ const createRecord = app.certified.group.repo.createRecord;
 
 // 1. Ask the user's PDS for a single-use token for this one method
 const { token } = await pds.call(com.atproto.server.getServiceAuth, {
-  aud: "did:web:groups.certified.app",
+  aud: "did:web:groups.certified.app#certified_group_service",
   lxm: createRecord.main.nsid,
 });
 
@@ -97,7 +104,23 @@ const { uri, cid } = await cgs.call(
 );
 ```
 
-Mint a new token for each request, with `lxm` set to the method you call, such as `putRecord`, `deleteRecord` or `uploadBlob`. Uploads are limited to 5 MB by default. The package's versions are listed under [CGS types releases](/releases/cgs-types).
+For a file, call `app.certified.group.repo.uploadBlob` first. Send raw bytes with their MIME type and content length, with `repo` in the URL. The default limit is 5 MB. Use the returned blob reference in a separate record write to the same group.
+
+### Run a backend job with an API key
+
+1. As a member, use a service token to call `app.certified.group.keys.create` with `repo`, a descriptive `name` and the smallest set of `scopes` the job needs. For the example below, use `["rpc:app.certified.group.member.list"]`.
+2. Save `key` in a server-side secret store. CGS returns it only once. Keep the non-secret `keyRef` for rotation and revocation.
+3. Use the key instead of a bearer token. For example, set `CGS_API_KEY` and `GROUP_DID` in the job's environment:
+
+```bash
+curl --get 'https://groups.certified.app/xrpc/app.certified.group.member.list' \
+  --data-urlencode "repo=$GROUP_DID" \
+  --header "X-API-Key: $CGS_API_KEY"
+```
+
+For record writes, grant the collection and action, for example `repo:org.hypercerts.claim.activity?action=create`. Uploading images also needs `blob:image/*`. If the job needs a whole permission set, `include:org.hypercerts.authWrite` or `include:app.certified.authWrite` expands when the key is issued. Later changes to the set require a new key. A change to the issuer's role takes effect on the next request.
+
+To rotate a key, issue a replacement, switch the job and verify it works. Then call `app.certified.group.keys.delete` with `repo` and the old `keyRef`. Use a member token: keys cannot manage other keys. An owner can list and revoke any key in the group.
 
 ### Writing several records together
 
@@ -107,11 +130,22 @@ CGS checks each write against the caller's role and, for API keys, the scope for
 
 ### Proxying and listing groups
 
-To use service proxying instead, send the request to the user's PDS with the header `atproto-proxy: did:web:<cgs-host>#certified_group_service` and the group in `repo`. Proxied writes need the `app.certified.group.repo.*` names shown above, because a PDS treats the standard `com.atproto.repo.*` names as writes to the user's own repository. Direct calls accept either set of names. Imported groups can only be reached with direct calls.
+To use service proxying instead, send the request to the user's PDS with the header `atproto-proxy: did:web:<cgs-host>#certified_group_service` and the group in `repo`. The PDS resolves the service, mints the token and forwards the request. Use `app.certified.group.repo.*` for proxied writes: a PDS handles `com.atproto.repo.*` locally. Direct calls accept either set of names.
 
 To show a user their groups, call `app.certified.groups.membership.list`, which returns every group the signed-in user belongs to on that CGS instance, with their role in each. It spans groups, so it takes no `repo`. Admins read the audit log with `app.certified.group.audit.query`.
 
-Use the production instance for live applications and the staging instance for your own staging environment. Hostnames and service DIDs are listed under [Running services](/reference/services#running-services). The [integration guide](https://github.com/hypercerts-org/certified-group-service/blob/main/docs/integration-guide.md) walks through registering a group, adding members, and writing records.
+## Handle a failed call
+
+- **400:** Check the input, including conflicting `repo` values. If a conditional write returns `InvalidSwap`, re-read the record before deciding whether to replace it.
+- **401:** Check the instance, audience, method and group. Request a fresh token or check that the key is still active and `repo` is in the URL.
+- **403:** Check both the current role and the granted scopes. For an edit, check who created the record. A member may need an admin to update records that predate import.
+- **502 or a lost response:** A write might have reached the group's PDS. Read the affected records there before repeating a create. An immediate search of the index cannot settle the outcome.
+
+## Disconnect an integration
+
+Revoke the job's keys or remove the departing member. For an ordinary sign-out, end the [application session](/client-integration/sign-in-with-certified#keep-your-own-session).
+
+Only use `app.certified.group.destroy` to remove the entire group from CGS. The owner should export the audit log first. Removal permanently deletes membership, authorship history and the audit log. Re-import does not restore them. The PDS account, public records and blobs survive. The account controller must revoke the app password at the PDS and remove any obsolete service entry from the DID document separately.
 
 ## Status and source
 
