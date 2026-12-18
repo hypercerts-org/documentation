@@ -55,6 +55,8 @@ The pages are written for a project integrating with Hypercerts. Deploying or op
 
 The packages overview helps readers choose by task. Give each package a short page with installation, imports, and a typed example. Link to the corresponding service or Lexicon page for behaviour and to the independently hosted reference for the full method catalog when available. Keep the SDK beta install tag explicit while `latest` points to the deprecated SDK.
 
+The [SDK reference](https://hypercerts-sdk-reference.vercel.app/) is generated with TypeDoc in the SDK repository. Edit the SDK's exported types and TSDoc comments there. Keep `/reference/sdk` as the quickstart and link to the generated reference for details.
+
 ## Releases
 
 The Lexicon major and minor version defines the protocol release line. `lib/protocol-releases.json` holds reviewed, human-readable notes for those releases: what changed, why it matters, and compatibility for existing integrations. The Releases overview introduces the latest release briefly, and the full protocol history is visible in navigation. Lexicon and other component changelogs remain the detailed technical record. Component version badges come from each component's published GitHub release, and component changelogs are imported at build time. A component without a published release shows **Under development**. See [Build-time changelog imports](remote-markdown.md).
