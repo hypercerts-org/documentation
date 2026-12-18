@@ -7,7 +7,7 @@ description: Install the TypeScript SDK beta and create an activity in a persona
 
 Use [`@hypercerts-org/sdk`](https://www.npmjs.com/package/@hypercerts-org/sdk?activeTab=versions) to publish activities, projects, and other records on AT Protocol. The SDK builds and links related records for you. For example, `createActivity` can publish an activity and its contributions in one call.
 
-Browse the [TypeScript SDK reference](https://hypercerts-sdk-reference.vercel.app/) for function signatures, input types, errors, and examples.
+Browse the [TypeScript SDK reference](https://sdk.hypercerts.dev/) for function signatures, input types, errors, and examples.
 
 {% callout type="info" title="Install the AT Protocol beta" %}
 Use the `beta` tag. The `latest` tag still points to the previous SDK. See [SDK releases](/releases/sdk) for the differences.
@@ -53,4 +53,4 @@ See the [organization write guide](https://github.com/hypercerts-org/sdk/blob/ma
 
 ## Modules
 
-See [createActivity](https://hypercerts-sdk-reference.vercel.app/functions/_hypercerts-org_sdk_activity.createActivity.html) for the full list of inputs and the records it writes. The [module guides](https://github.com/hypercerts-org/sdk/tree/main/.agents/skills/hypercerts-org-sdk/references) cover common tasks and mistakes by domain.
+See [createActivity](https://sdk.hypercerts.dev/functions/_hypercerts-org_sdk_activity.createActivity.html) for the full list of inputs and the records it writes. The [module guides](https://github.com/hypercerts-org/sdk/tree/main/.agents/skills/hypercerts-org-sdk/references) cover common tasks and mistakes by domain.

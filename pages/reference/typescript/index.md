@@ -19,7 +19,7 @@ If you're building an application that publishes activities and searches for the
 
 ## How the packages fit together
 
-The SDK can create several linked records in one call. For example, `createActivity` can write an activity and its contributions together. Browse the [TypeScript SDK reference](https://hypercerts-sdk-reference.vercel.app/) for all functions and examples. Use the Lexicon package when your application builds the individual records itself.
+The SDK can create several linked records in one call. For example, `createActivity` can write an activity and its contributions together. Browse the [TypeScript SDK reference](https://sdk.hypercerts.dev/) for all functions and examples. Use the Lexicon package when your application builds the individual records itself.
 
 The API and Certified Group Service (CGS) packages supply typed method definitions. The [`@atproto/lex`](https://www.npmjs.com/package/@atproto/lex) client sends the requests. Each method follows its XRPC name, so you can look up `org.hypercerts.claim.getActivity` in the [endpoint explorer](https://endpoints.api.hypercerts.dev/) and pass that same name from the API package to `client.call`.
 
