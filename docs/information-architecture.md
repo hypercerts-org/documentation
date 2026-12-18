@@ -133,7 +133,7 @@ Applies to the Certified Group Service, Relay and Jetstream, Feed Service, Label
 
 ### A component's first stable release
 
-The SDK has a beta release. Its `unreleasedLabel` is **Beta** until stable release tracking is enabled. Entryway remains **Under development**.
+The SDK badge and install instructions follow npm `beta` until `latest` reaches v3, then follow `latest`. Entryway remains **Under development**.
 
 - [ ] Register its changelog in `docs-sources.yml` with `trackRelease: true`, set its `sourceId` in `lib/release-components.json`, and replace its page under `pages/releases/` with an `externalDoc` wrapper. [Build-time changelog imports](remote-markdown.md) has the steps.
 - [ ] Update the package or service page. For the SDK, check npm tags, remove the beta label and update installation instructions when `latest` moves.

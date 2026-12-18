@@ -1,10 +1,10 @@
 ---
 title: Hypercerts SDK Releases
-description: Where to find Hypercerts SDK beta releases for AT Protocol and distinguish them from the previous SDK.
+description: Compare the Hypercerts SDK reference with the versions published on npm.
 ---
 
 # Hypercerts SDK Releases
 
-The [Hypercerts SDK for AT Protocol](/reference/sdk) is available on npm as `@hypercerts-org/sdk@beta`. See [GitHub releases](https://github.com/hypercerts-org/sdk/releases) for release notes and [npm versions](https://www.npmjs.com/package/@hypercerts-org/sdk?activeTab=versions) for the current tags.
+{% sdk-versions /%}
 
-Installing without a tag selects `latest`, which still points to the [deprecated SDK](https://github.com/hypercerts-org/hypercerts-sdk). The two SDKs share a package name but expose different interfaces.
+See the [installation instructions](/reference/sdk), [GitHub release notes](https://github.com/hypercerts-org/sdk/releases) and [all npm versions](https://www.npmjs.com/package/@hypercerts-org/sdk?activeTab=versions).

@@ -67,4 +67,4 @@ If you know a record's address, read it directly from the account's repository. 
 
 ## Can I build on Hypercerts today?
 
-Yes. The record formats are released, and you can sign users in, write records to their repositories, read them back, and follow changes through Jetstream. Use the [Hypercerts API](/reference/services/hypercerts-api) to query indexed records across accounts. The [TypeScript packages](/reference/typescript) include an SDK in beta. See [Client Integration](/client-integration) for integration guidance.
+Yes. The record formats are released, and you can sign users in, write records to their repositories, read them back, and follow changes through Jetstream. Use the [Hypercerts SDK](/reference/sdk) to publish linked records and the [Hypercerts API](/reference/services/hypercerts-api) to query indexed records across accounts. See [Client Integration](/client-integration) for integration guidance.

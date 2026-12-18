@@ -5,6 +5,8 @@ description: Call the Hypercerts API with @hypercerts-org/api and use the types 
 
 # API types
 
+{% api-versions /%}
+
 [`@hypercerts-org/api`](https://www.npmjs.com/package/@hypercerts-org/api) provides typed queries for the [Hypercerts API](/reference/services/hypercerts-api). Public queries need no session.
 
 ```bash

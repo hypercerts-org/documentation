@@ -1,6 +1,6 @@
 ---
 title: Hypercerts SDK
-description: Install the TypeScript SDK beta and create an activity in a personal or group repository on AT Protocol.
+description: Install the Hypercerts TypeScript SDK and create an activity in a personal or group repository on AT Protocol.
 ---
 
 # Hypercerts SDK
@@ -9,13 +9,7 @@ Use [`@hypercerts-org/sdk`](https://www.npmjs.com/package/@hypercerts-org/sdk?ac
 
 [TypeScript SDK reference](https://sdk.hypercerts.dev/) · [npm versions](https://www.npmjs.com/package/@hypercerts-org/sdk?activeTab=versions) · [Source](https://github.com/hypercerts-org/sdk) · [SDK releases](/releases/sdk)
 
-{% callout type="info" title="Install the AT Protocol beta" %}
-Use the `beta` tag. The `latest` tag still points to the previous SDK. The beta uses ES modules and requires Node.js 24 or later.
-{% /callout %}
-
-```bash
-pnpm add @hypercerts-org/sdk@beta @atproto/lex @hypercerts-org/lexicon
-```
+{% sdk-install /%}
 
 ## Create an activity
 
