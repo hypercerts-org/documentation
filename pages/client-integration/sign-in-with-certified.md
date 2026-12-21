@@ -21,6 +21,8 @@ An invitation-only app might also need to check which email address received an 
 
 Your **client ID** is the public HTTPS URL of a JSON document that describes your app. Certified fetches it when you start sign-in. There's no separate registration form or client secret to request.
 
+Working on `localhost`? Certified can't fetch this document from your computer. See [Test from your own machine](#test-from-your-own-machine).
+
 Replace `app.example.org` with your own host. Serve this document at `/client-metadata.json` with `Content-Type: application/json`:
 
 ```json
@@ -52,7 +54,7 @@ On first sign-in, Certified creates a personal [account](/architecture/account-a
 
 ## Set up the server
 
-The examples use the [Node.js OAuth client](https://github.com/bluesky-social/atproto/tree/main/packages/oauth/oauth-client-node) and Express-style routes. Install the client and its signing key helper:
+The examples use the [Node.js OAuth client](https://github.com/bluesky-social/atproto/tree/main/packages/oauth/oauth-client-node) and Express 5 routes. Install the client and its signing key helper:
 
 ```bash
 npm install @atproto/oauth-client-node @atproto/jwk-jose
@@ -107,7 +109,7 @@ app.get('/login', async (req, res) => {
 })
 ```
 
-Before redirecting the browser, the client sends the request directly to Certified. This is a **pushed authorization request** (PAR). Certified returns a short-lived `request_uri` that identifies the request. The browser takes that reference to Certified, where the user signs in and reviews access.
+Before redirecting the browser, the client sends the request directly to Certified. This is a **pushed authorization request** (PAR). Certified returns a short-lived `request_uri` that identifies the request. The browser takes that reference to Certified, where the user signs in and reviews access on the **approval screen**.
 
 The random value in the cookie ties this attempt to the browser that started it. The library stores your `state` value and returns it from `callback` after checking its own OAuth state.
 
@@ -128,6 +130,8 @@ app.get('/callback', async (req, res) => {
   try {
     result = await client.callback(params)
   } catch {
+    // The error can contain the authorization code and state. Keep them out of logs.
+    console.warn('OAuth callback failed')
     return res.status(400).send('Sign-in did not complete. Try again.')
   }
   if (result.state !== nonce) return res.sendStatus(400)
@@ -168,8 +172,40 @@ Use the DID to recognize a returning user. Email addresses and handles can chang
 
 Set a fresh, opaque session ID in the browser and enforce expiry and logout on your server. The **app session** controls access to your app. The **OAuth session** lets your server call the PDS. Your own session needs no additional scope. Keep OAuth tokens on the server and retain them only as long as you need that access.
 
+## Test from your own machine
+
+Certified can't reach `localhost`, so it can't fetch client metadata from your computer. While you develop, use a **loopback client** instead. Its client ID is `http://localhost`, which AT Protocol reserves for apps on your own computer, so there's nothing to publish:
+
+```js
+import { NodeOAuthClient, buildAtprotoLoopbackClientMetadata } from '@atproto/oauth-client-node'
+
+const clientMetadata = buildAtprotoLoopbackClientMetadata({
+  scope: 'atproto account:email',
+  redirect_uris: ['http://127.0.0.1:3000/callback'],
+})
+
+const client = new NodeOAuthClient({ clientMetadata, stateStore, sessionStore })
+```
+
+This replaces the earlier client setup, including the private key and the two metadata routes. The rest of this guide works the same, except:
+
+- **Address.** Open your app at `http://127.0.0.1:3000`, with your own port, and not at `localhost`. AT Protocol OAuth doesn't accept `localhost` in a callback address.
+- **Callback.** This metadata has no `client_uri`, so parse the callback with `new URL(req.originalUrl, 'http://127.0.0.1:3000')`.
+- **Cookies.** Safari doesn't keep `__Host-` cookies over plain HTTP, and the callback then answers "Start sign-in again." For local runs only, remove `secure: true` and the `__Host-` prefix.
+- **Sign-in page.** Certified shows its default page, without your logo or settings, and the approval screen appears on every sign-in.
+
+### Test your own metadata
+
+To test your logo, handle setting, Google, or signing key, your app needs a public HTTPS address. Use a preview deployment or an HTTPS tunnel to your computer, and put its address in place of `app.example.org`. Keep the same address between runs, because to Certified a new address is a new app. Serve the logo from that address too, or the sign-in page won't show it. Changes to your metadata can take up to 10 minutes to appear.
+
+### Test as a trusted app
+
+Some features only work for apps on a Certified server's trusted list: [custom CSS and a favicon](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-custom-css-and-favicon-for-epds-pages-trusted-clients), [email templates](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-branding), your name and logo on the approval screen, and skipping that screen for new accounts. An app that skips it gets every scope it requests, including email, without asking the user.
+
+To try these on staging, email your client ID, the full metadata URL, to [team@hypercerts.org](mailto:team@hypercerts.org).
+
 ## Test before going live
 
-Use dedicated staging accounts. Try a new user and a returning user, decline email sharing, and cancel the entire request. Confirm that canceling never creates an app session and that a returning user gets the same DID. If you offer Google, test both sign-in methods with the same address.
+Use dedicated staging accounts. Try a new user and a returning user, decline email sharing, and cancel with **Deny access** on the approval screen. Confirm that canceling never creates an app session and that a returning user gets the same DID. If you offer Google, test both sign-in methods with the same address.
 
 For production, switch to the [production Certified PDS](/reference/services#production) and use your production client ID, callback URL and signing key. See the [ePDS integration tutorial](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md) for email-first sign-in, branding and more client options.
