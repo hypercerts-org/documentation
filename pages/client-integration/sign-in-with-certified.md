@@ -129,8 +129,9 @@ app.get('/callback', async (req, res) => {
   let result
   try {
     result = await client.callback(params)
-  } catch (err) {
-    console.error(err)
+  } catch {
+    // The error can contain the authorization code and state. Keep them out of logs.
+    console.warn('OAuth callback failed')
     return res.status(400).send('Sign-in did not complete. Try again.')
   }
   if (result.state !== nonce) return res.sendStatus(400)
