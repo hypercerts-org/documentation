@@ -66,7 +66,7 @@ Where you send the group's DID or handle depends on how you authenticate:
 - **New account:** Call `app.certified.group.register` with a short handle, the caller's DID as `ownerDid`, and an `email`. Save the returned `groupDid` and the CGS URL.
 - **Existing account:** Call `app.certified.group.import` from a session for the **account being imported**. Its PDS must sign the token. Supply that account's revocable app password and confirm the intended `ownerDid` with the user. The owner may be a different person. Import leaves the DID document unchanged, so keep the service URL.
 
-For a new account, choose the `email` with care. It's how someone signs in to the group's account directly, resets its password, or hands the account over, so it has to reach the group's owner. If you create groups to hand over later, use your own inbox. A PDS accepts each email on only one account, so give each group its own plus address, such as `groups+<handle>@example.org`. Without an `email`, CGS fills in a placeholder address that nobody receives, and only the PDS operator can replace it. `register` returns only `groupDid` and `handle`, not the account's password. To set one, reset it through the email.
+For a new account, choose the `email` with care. It's how someone signs in to the group's account directly, resets its password, or hands the account over, so it has to reach the group's owner. If you create groups to hand over later, use your own inbox. A PDS accepts each email on only one account, so each group needs its own. A plus address such as `groups+<handle>@example.org` can do that, but not every email provider supports them. Send yourself a test message first. Without an `email`, CGS fills in a placeholder address that nobody receives, and only the PDS operator can replace it. `register` returns only `groupDid` and `handle`, not the account's password. To set one, reset it through the email.
 
 For an existing group, start by [listing the signed-in user's groups](/reference/typescript/cgs). A registered group's DID document can also advertise its CGS URL in the `certified_group` service entry. It may take time for resolvers to see that entry after registration.
 
@@ -154,23 +154,21 @@ For example, a funder creates a group for a grantee and later gives it to them. 
 
 **Before you start**, check that you can read mail sent to the group's email address. A group registered without an `email` has a placeholder address that nobody receives, and only the operator of the group's PDS can replace it. Until they do, you can hand over the role but not the account.
 
-The steps name the screen on [certified.app](/reference/services/certified-app) and the CGS method to call from your application. certified.app calls a group an organization and works with production groups only. Every method takes the group in `repo`. You do steps 1, 2, 4, and 6. The new owner does steps 3 and 5.
+You can build every step into your own application. Steps 1, 2, 3, and 6 call CGS, with the group in `repo`. Steps 4 and 5 call `com.atproto.server` methods on the group's PDS. You do steps 1, 2, 4, and 6. The new owner does steps 3 and 5.
 
-1. **Add the new owner as a member**, if they aren't one yet. They need their own account first. On certified.app, choose Add member under Members. The method is `app.certified.group.member.add`, with their DID as `memberDid` and `member` as the `role`.
-2. **Propose the transfer.** On certified.app, open the organization's Settings and pick the new owner under Transfer ownership. The method is `app.certified.group.ownershipTransfer.propose`, with their DID or handle as `newOwner`. Nothing moves yet. A proposal lapses after 7 days.
-3. **The new owner accepts**, in the same place in Settings or through your application. The method is `app.certified.group.ownershipTransfer.accept`, called with a service token from their signed-in session. An API key can't accept. You become an admin, which is enough for steps 4 and 6.
-4. **Move the account's email.** In the organization's Settings on certified.app:
-   - Ask the new owner which address to use. If their own account is on the same PDS, it can't be the one they sign in with. A shared team address or a plus address works, such as `name+org@example.org`.
-   - The group has a password of its own, separate from your sign-in. If you don't have it, set one under Password: enter the group's current email and use the code sent there.
-   - Unlock Email with that password and enter the new address. If the current address is verified, you also need a code sent there.
-5. **The new owner resets the password and verifies the email.** In the organization's Settings, under Password, they enter the group's new address, not their own, and use the code sent there. Then they unlock Email and choose Verify right away. Until the address is verified, anyone still signed in as the group can change it back without a code.
-6. **Leave the group**, if you no longer need access. On certified.app, the new owner removes you under Members. From your application, call `app.certified.group.member.remove` with your own DID as `memberDid`. Your API keys for the group stop working, so first replace any that a job still uses.
-
-CGS has no methods for steps 4 and 5. From your own application, use the password reset and email methods of the group's PDS, under `com.atproto.server`.
+1. **Add the new owner as a member**, if they aren't one yet. They need their own account first. Call `app.certified.group.member.add` with their DID as `memberDid` and `member` as the `role`.
+2. **Propose the transfer.** Call `app.certified.group.ownershipTransfer.propose` with their DID or handle as `newOwner`. Nothing moves yet. A proposal lapses after 7 days.
+3. **The new owner accepts.** They call `app.certified.group.ownershipTransfer.accept` with a service token from their signed-in session. An API key can't accept. You become an admin.
+4. **Move the account's email.**
+   - Ask the new owner which address to use. If their own account is on the same PDS, it can't be the one they sign in with. A shared team address works. So does a plus address such as `name+org@example.org`, if their email provider supports it. Have them test it before you change the email.
+   - Sign in as the group with `createSession` and the group's own password. An app password or an OAuth session can't change the email. If you don't have the password, set one: call `requestPasswordReset` with the group's current email, then `resetPassword` with the code sent there.
+   - Call `requestEmailUpdate`. If it returns `tokenRequired: true`, a code goes to the current address. Then call `updateEmail` with the new address, and with the code as `token` if there is one.
+5. **The new owner resets the password and verifies the email.** They call `requestPasswordReset` with the group's new address, not their own, then `resetPassword` with the code sent there. Then they sign in as the group, call `requestEmailConfirmation`, and pass that code to `confirmEmail`. They should do this right away: until the address is verified, anyone still signed in as the group can change it back without a code.
+6. **Leave the group**, if you no longer need access. Everyone except the owner can do this themselves: call `app.certified.group.member.remove` with your own DID as `memberDid`. Your API keys for the group stop working, so first replace any that a job still uses.
 
 ### Cancel or undo a transfer
 
-Until the new owner accepts, either of you can cancel in Settings or with `app.certified.group.ownershipTransfer.cancel`. `app.certified.group.ownershipTransfer.status` shows a pending transfer only to the two of you. Admins can also see the proposal in the audit log. A new proposal replaces the old one. Changing the proposed owner's role or removing them from the group drops it.
+Until the new owner accepts, either of you can cancel with `app.certified.group.ownershipTransfer.cancel`. `app.certified.group.ownershipTransfer.status` shows a pending transfer only to the two of you. Admins can also see the proposal in the audit log. A new proposal replaces the old one. Changing the proposed owner's role or removing them from the group drops it.
 
 After acceptance, only the new owner can move ownership again, for example by proposing it back to you. If the owner can't be reached, the operator of the CGS instance can reassign it with `app.certified.group.admin.setOwner`, if admin methods are enabled there.
 
@@ -180,8 +178,8 @@ A handover doesn't end all existing access. The new owner checks:
 
 - **Other members.** Everyone else keeps their role and API keys. Remove anyone who shouldn't stay.
 - **Backup emails.** On a Certified PDS, a backup email still signs in as the group after the main email changes. Sign in with the group's new address at `https://auth.certified.one/account` and remove any backup email you don't recognize.
-- **Browsers and apps.** A new password doesn't sign them out. See them at `https://certified.one/account`, signed in as the group.
-- **App passwords.** They keep working too. Sign in to certified.app as the group to see them in Settings. Keep the one CGS uses, or it can't write to the group anymore: `group-service`, or `Certified Group Service (…)` for a group imported on certified.app. For an imported group, the person who supplied it may still have a copy.
+- **Browsers and apps.** A new password doesn't sign them out. On a Certified PDS, see them at `https://certified.one/account`, signed in as the group.
+- **App passwords.** They keep working too. Signed in as the group, list them with `com.atproto.server.listAppPasswords` and remove one with `revokeAppPassword`. Keep the one CGS uses, or it can't write to the group anymore. For a registered group, that's `group-service`. For an imported group, it's the one supplied at import, and the person who supplied it may still have a copy.
 
 The operator of the group's PDS holds the key that controls the account's DID. Being the owner in CGS therefore doesn't prove control of the underlying account.
 
