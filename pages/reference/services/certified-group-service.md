@@ -166,7 +166,7 @@ The steps name the screen on [certified.app](/reference/services/certified-app) 
 5. **The new owner resets the password and verifies the email.** In the organization's Settings, under Password, they enter the group's new address, not their own, and use the code sent there. Then they unlock Email and choose Verify right away. Until the address is verified, anyone still signed in as the group can change it back without a code.
 6. **Leave the group**, if you no longer need access. On certified.app, the new owner removes you under Members. From your application, call `app.certified.group.member.remove` with your own DID as `memberDid`. Your API keys for the group stop working, so first replace any that a job still uses.
 
-From your own application, steps 4 and 5 go to the group's PDS instead of CGS. The methods are `requestPasswordReset`, `resetPassword`, `createSession`, `requestEmailUpdate`, `updateEmail`, `requestEmailConfirmation`, and `confirmEmail`, all under `com.atproto.server`. Changing the email needs a session created with the group's password. An OAuth session isn't enough.
+CGS has no methods for steps 4 and 5. From your own application, use the password reset and email methods of the group's PDS, under `com.atproto.server`.
 
 ### Cancel or undo a transfer
 
@@ -180,8 +180,8 @@ A handover doesn't end all existing access. The new owner checks:
 
 - **Other members.** Everyone else keeps their role and API keys. Remove anyone who shouldn't stay.
 - **Backup emails.** On a Certified PDS, a backup email still signs in as the group after the main email changes. Sign in with the group's new address at `https://auth.certified.one/account` and remove any backup email you don't recognize.
-- **Browsers and apps.** A new password doesn't sign out browsers or apps that already act as the group. See both at `https://certified.one/account`, signed in as the group.
-- **App passwords.** They keep working too. Sign in to certified.app as the group to see them in Settings. Keep the one CGS uses, or it can't write to the group anymore: `group-service` for a group created with `register`, and `Certified Group Service (…)` for one imported on certified.app. For an imported group, the person who supplied it may still have a copy and can write to the group with it. To replace it, remove the group from CGS and import it again, which deletes the membership and the audit log.
+- **Browsers and apps.** A new password doesn't sign them out. See them at `https://certified.one/account`, signed in as the group.
+- **App passwords.** They keep working too. Sign in to certified.app as the group to see them in Settings. Keep the one CGS uses, or it can't write to the group anymore: `group-service`, or `Certified Group Service (…)` for a group imported on certified.app. For an imported group, the person who supplied it may still have a copy.
 
 The operator of the group's PDS holds the key that controls the account's DID. Being the owner in CGS therefore doesn't prove control of the underlying account.
 
