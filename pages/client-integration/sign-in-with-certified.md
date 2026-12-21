@@ -168,6 +168,43 @@ Use the DID to recognize a returning user. Email addresses and handles can chang
 
 Set a fresh, opaque session ID in the browser and enforce expiry and logout on your server. The **app session** controls access to your app. The **OAuth session** lets your server call the PDS. Your own session needs no additional scope. Keep OAuth tokens on the server and retain them only as long as you need that access.
 
+## Test from your own machine
+
+Certified can't reach `localhost`, so it can't fetch client metadata from your computer. There are two ways to sign in against staging while you develop.
+
+### Use a loopback client
+
+AT Protocol OAuth has a built-in client ID for apps running on your own computer, `http://localhost`. This is called a **loopback client**. Certified fetches nothing for it and reads the scope and callback from the client ID itself, so there's nothing to publish:
+
+```js
+import { NodeOAuthClient, buildAtprotoLoopbackClientMetadata } from '@atproto/oauth-client-node'
+
+const clientMetadata = buildAtprotoLoopbackClientMetadata({
+  scope: 'atproto account:email',
+  redirect_uris: ['http://127.0.0.1:3000/callback'],
+})
+
+const client = new NodeOAuthClient({ clientMetadata, stateStore, sessionStore })
+```
+
+The rest of this guide works the same, with three differences:
+
+- A loopback client has no signing key, so leave out `keyset` and the two metadata routes.
+- The callback has to use `127.0.0.1` or `[::1]`, not `localhost`, with any port. Open your app at `http://127.0.0.1:3000` so the browser's cookies and the callback share a host. The metadata has no `client_uri`, so parse the callback with `new URL(req.originalUrl, 'http://127.0.0.1:3000')`. Some browsers refuse `secure` cookies over plain HTTP. If yours does, drop `secure: true` and the `__Host-` prefix for local runs only.
+- Without a metadata document, the Certified-specific fields don't apply. Sign-in shows Certified's default page, without your name, logo or Google, and the consent screen appears on every sign-in.
+
+Use it to build and test your sign-in flow and sessions.
+
+### Use an HTTPS tunnel
+
+To test your real metadata, including your name and logo, the handle setting, Google and your signing key, make your local server reachable through an HTTPS tunnel. [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) and [ngrok](https://ngrok.com) both work. Put the tunnel's address in place of `app.example.org` in your metadata and callback. Certified then fetches `/client-metadata.json` and `/jwks.json` through the tunnel, as it does for a deployed app.
+
+Choose a tunnel address that stays the same between runs. Your client ID is the full metadata URL, so to Certified a new address is a new app.
+
+### Test as a trusted app
+
+Each Certified server keeps a short list of trusted apps. A trusted app can skip the consent screen when someone creates their account through it, with `"epds_skip_consent_on_signup": true` in its metadata. It can also use its own styling on the sign-in page and its own email templates. A loopback client is never trusted. To test these features, email your tunnel's client ID, the full metadata URL, to [team@hypercerts.org](mailto:team@hypercerts.org) and ask for it to be trusted on staging.
+
 ## Test before going live
 
 Use dedicated staging accounts. Try a new user and a returning user, decline email sharing, and cancel the entire request. Confirm that canceling never creates an app session and that a returning user gets the same DID. If you offer Google, test both sign-in methods with the same address.
