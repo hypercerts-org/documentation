@@ -21,6 +21,8 @@ An invitation-only app might also need to check which email address received an 
 
 Your **client ID** is the public HTTPS URL of a JSON document that describes your app. Certified fetches it when you start sign-in. There's no separate registration form or client secret to request.
 
+Working on `localhost`? Certified can't fetch this document from your computer. [Test from your own machine](#test-from-your-own-machine) shows two ways to sign in while you develop.
+
 Replace `app.example.org` with your own host. Serve this document at `/client-metadata.json` with `Content-Type: application/json`:
 
 ```json
@@ -170,11 +172,14 @@ Set a fresh, opaque session ID in the browser and enforce expiry and logout on y
 
 ## Test from your own machine
 
-Certified can't reach `localhost`, so it can't fetch client metadata from your computer. There are two ways to sign in against staging while you develop.
+Certified can't reach `localhost`, so it can't fetch client metadata from your computer. There are two ways to sign in against staging while you develop:
+
+- A **loopback client** needs nothing published. Start here to build the sign-in flow and your sessions.
+- An **HTTPS tunnel** gives your local server a public address. Move to it to test your own metadata: logo, handle setting, Google, and signing key.
 
 ### Use a loopback client
 
-AT Protocol OAuth has a built-in client ID for apps running on your own computer, `http://localhost`. This is called a **loopback client**. Certified fetches nothing for it and reads the scope and callback from the client ID itself, so there's nothing to publish:
+AT Protocol OAuth has a built-in client ID for apps running on your own computer, `http://localhost`. The helper below adds your scope and callback to that ID, so Certified has nothing to fetch:
 
 ```js
 import { NodeOAuthClient, buildAtprotoLoopbackClientMetadata } from '@atproto/oauth-client-node'
@@ -187,23 +192,31 @@ const clientMetadata = buildAtprotoLoopbackClientMetadata({
 const client = new NodeOAuthClient({ clientMetadata, stateStore, sessionStore })
 ```
 
-The rest of this guide works the same, with three differences:
+The rest of this guide works the same, except:
 
-- A loopback client has no signing key, so leave out `keyset` and the two metadata routes.
-- The callback has to use `127.0.0.1` or `[::1]`, not `localhost`, with any port. Open your app at `http://127.0.0.1:3000` so the browser's cookies and the callback share a host. The metadata has no `client_uri`, so parse the callback with `new URL(req.originalUrl, 'http://127.0.0.1:3000')`. Some browsers refuse `secure` cookies over plain HTTP. If yours does, drop `secure: true` and the `__Host-` prefix for local runs only.
-- Without a metadata document, the Certified-specific fields don't apply. Sign-in shows Certified's default page, without your name, logo or Google, and the consent screen appears on every sign-in.
-
-Use it to build and test your sign-in flow and sessions.
+- **No signing key.** Leave out `keyset` and the two metadata routes.
+- **`127.0.0.1` instead of `localhost`.** AT Protocol OAuth doesn't accept `localhost` in a callback address. Any port works. Open your app at `http://127.0.0.1:3000` too, so the browser sends the cookie back to the callback.
+- **Callback parsing.** This metadata has no `client_uri`. Use `new URL(req.originalUrl, 'http://127.0.0.1:3000')`.
+- **Cookies.** Some browsers, such as Safari, don't keep `__Host-` cookies over plain HTTP. The callback then answers "Start sign-in again." For local runs only, remove `secure: true` and the `__Host-` prefix wherever the cookies are set, read, and cleared.
+- **Default sign-in page.** Certified doesn't see your name, logo, Google setting, or handle setting. New users normally get the handle picker, and every sign-in asks the user to approve access again.
 
 ### Use an HTTPS tunnel
 
-To test your real metadata, including your name and logo, the handle setting, Google and your signing key, make your local server reachable through an HTTPS tunnel. [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) and [ngrok](https://ngrok.com) both work. Put the tunnel's address in place of `app.example.org` in your metadata and callback. Certified then fetches `/client-metadata.json` and `/jwks.json` through the tunnel, as it does for a deployed app.
+[Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/) and [ngrok](https://ngrok.com) both work. Go back to the metadata and server setup from earlier in this guide, and put the tunnel's address in place of `app.example.org`. Open your app at that address too, so the cookie and the callback share a host.
 
-Choose a tunnel address that stays the same between runs. Your client ID is the full metadata URL, so to Certified a new address is a new app.
+- Choose a tunnel address that stays the same between runs. Your client ID is the full metadata URL, so to Certified a new address is a new app.
+- Certified keeps a copy of your metadata and public keys for up to 10 minutes. A change can take that long to show.
+- Your logo appears on the sign-in page. The screen where users approve access shows your app's address instead of its name and logo, unless your app is trusted.
 
 ### Test as a trusted app
 
-Each Certified server keeps a short list of trusted apps. A trusted app can skip the consent screen when someone creates their account through it, with `"epds_skip_consent_on_signup": true` in its metadata. It can also use its own styling on the sign-in page and its own email templates. A loopback client is never trusted. To test these features, email your tunnel's client ID, the full metadata URL, to [team@hypercerts.org](mailto:team@hypercerts.org) and ask for it to be trusted on staging.
+Each Certified server keeps its own short list of trusted apps. Your logo, brand color, handle setting, and Google work without being on it. A trusted app can also:
+
+- show its name and logo on the screen where users approve access
+- use its own [CSS and favicon](https://github.com/hypercerts-org/ePDS/blob/main/docs/configuration.md#branding-injection-css-and-favicon) on Certified's pages, and its own template for the sign-in code email
+- skip the approval screen when someone creates their account through it, with `"epds_skip_consent_on_signup": true` in its metadata, if the server allows it
+
+To test these, email your tunnel's client ID, the full metadata URL, to [team@hypercerts.org](mailto:team@hypercerts.org) and say which of them you need on staging. Being trusted on staging doesn't carry over to production.
 
 ## Test before going live
 
