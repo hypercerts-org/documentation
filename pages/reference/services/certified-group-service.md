@@ -163,10 +163,12 @@ You can build every step into your own application. Steps 1, 2, 3, and 6 call CG
    - Ask the new owner which address to use. If their own account is on the same PDS, it can't be the one they sign in with. A shared team address works. So does a plus address such as `name+org@example.org`, if their email provider supports it. Have them test it before you change the email.
    - Sign in as the group with `createSession` and the group's own password. An app password or an OAuth session can't change the email. If you don't have the password, set one: call `requestPasswordReset` with the group's current email, then `resetPassword` with the code sent there.
    - Call `requestEmailUpdate`. If it returns `tokenRequired: true`, a code goes to the current address. Then call `updateEmail` with the new address, and with the code as `token` if there is one.
-5. **The new owner resets the password and verifies the email.** They call `requestPasswordReset` with the group's new address, not their own, then `resetPassword` with the code sent there. Then they sign in as the group, call `requestEmailConfirmation`, and pass that code to `confirmEmail`. They should do this right away: until the address is verified, anyone still signed in as the group can change it back without a code.
+5. **The new owner resets the password and verifies the email.** They call `requestPasswordReset` with the group's new address, then `resetPassword` with the code sent there and a new password. They sign in as the group and call `requestEmailConfirmation`. To verify the address, they call `confirmEmail` with the group's new address as `email` and the confirmation code as `token`. They should do this right away: until the address is verified, anyone still signed in as the group can change it back without a code.
 6. **Leave the group**, if you no longer need access. Everyone except the owner can do this themselves: call `app.certified.group.member.remove` with your own DID as `memberDid`. Your API keys for the group stop working, so first replace any that a job still uses.
 
 ### Cancel or undo a transfer
+
+Canceling a proposal or letting it expire leaves the account email unchanged. If you already moved the email, the recipient can still reset the password. That's why step 4 comes after acceptance.
 
 Until the new owner accepts, either of you can cancel with `app.certified.group.ownershipTransfer.cancel`. `app.certified.group.ownershipTransfer.status` shows a pending transfer only to the two of you. Admins can also see the proposal in the audit log. A new proposal replaces the old one. Changing the proposed owner's role or removing them from the group drops it.
 
@@ -179,7 +181,9 @@ A handover doesn't end all existing access. The new owner checks:
 - **Other members.** Everyone else keeps their role and API keys. Remove anyone who shouldn't stay.
 - **Backup emails.** On a Certified PDS, a backup email still signs in as the group after the main email changes. Sign in with the group's new address at `https://auth.certified.one/account` and remove any backup email you don't recognize.
 - **Browsers and apps.** A new password doesn't sign them out. On a Certified PDS, see them at `https://certified.one/account`, signed in as the group.
-- **App passwords.** They keep working too. Signed in as the group, list them with `com.atproto.server.listAppPasswords` and remove one with `revokeAppPassword`. Keep the one CGS uses, or it can't write to the group anymore. For a registered group, that's `group-service`. For an imported group, it's the one supplied at import, and the person who supplied it may still have a copy.
+- **App passwords.** They keep working too. Signed in as the group, list them with `com.atproto.server.listAppPasswords` and remove one with `revokeAppPassword`. CGS uses `group-service` for a registered group or the app password supplied at import for an imported group.
+
+Anyone who kept a copy of the imported app password can still write directly to the group's repository, even after leaving CGS. CGS has no public method to replace that password in place. If you need to cut off that access, coordinate with the CGS operator: revoking the password also stops CGS writes until the service has working credentials.
 
 The operator of the group's PDS holds the key that controls the account's DID. Being the owner in CGS therefore doesn't prove control of the underlying account.
 
