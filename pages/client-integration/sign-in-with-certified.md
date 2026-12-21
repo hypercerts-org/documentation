@@ -21,7 +21,7 @@ An invitation-only app might also need to check which email address received an 
 
 Your **client ID** is the public HTTPS URL of a JSON document that describes your app. Certified fetches it when you start sign-in. There's no separate registration form or client secret to request.
 
-Working on `localhost`? Certified can't fetch this document from your computer. [Test from your own machine](#test-from-your-own-machine) shows two ways to sign in while you develop.
+Working on `localhost`? Certified can't fetch this document from your computer. See [Test from your own machine](#test-from-your-own-machine).
 
 Replace `app.example.org` with your own host. Serve this document at `/client-metadata.json` with `Content-Type: application/json`:
 
@@ -54,7 +54,7 @@ On first sign-in, Certified creates a personal [account](/architecture/account-a
 
 ## Set up the server
 
-The examples use the [Node.js OAuth client](https://github.com/bluesky-social/atproto/tree/main/packages/oauth/oauth-client-node) and Express 5 routes. On Express 4, catch errors in the async handlers yourself, or a failed request can stop your server. Install the client and its signing key helper:
+The examples use the [Node.js OAuth client](https://github.com/bluesky-social/atproto/tree/main/packages/oauth/oauth-client-node) and Express 5 routes. Install the client and its signing key helper:
 
 ```bash
 npm install @atproto/oauth-client-node @atproto/jwk-jose
@@ -173,14 +173,7 @@ Set a fresh, opaque session ID in the browser and enforce expiry and logout on y
 
 ## Test from your own machine
 
-Certified can't reach `localhost`, so it can't fetch client metadata from your computer. There are two ways to sign in against staging while you develop:
-
-- A **loopback client** uses an app ID that AT Protocol reserves for apps on your own computer. There's nothing to publish. Start here to build the sign-in flow and your sessions.
-- An **HTTPS tunnel** gives your local server a public address. Move to it to test your own metadata: logo, handle setting, Google, and signing key.
-
-### Use a loopback client
-
-The reserved client ID is `http://localhost`. The helper below adds your scope and callback to it, so Certified has nothing to fetch:
+Certified can't reach `localhost`, so it can't fetch client metadata from your computer. While you develop, use a **loopback client** instead. Its client ID is `http://localhost`, which AT Protocol reserves for apps on your own computer, so there's nothing to publish:
 
 ```js
 import { NodeOAuthClient, buildAtprotoLoopbackClientMetadata } from '@atproto/oauth-client-node'
@@ -193,32 +186,22 @@ const clientMetadata = buildAtprotoLoopbackClientMetadata({
 const client = new NodeOAuthClient({ clientMetadata, stateStore, sessionStore })
 ```
 
-The rest of this guide works the same, except:
+This replaces the earlier client setup, including the private key and the two metadata routes. The rest of this guide works the same, except:
 
-- **No signing key.** Use this block instead of the earlier client setup. Leave out the private key, `keyset`, and the two metadata routes.
-- **`127.0.0.1` instead of `localhost`.** AT Protocol OAuth doesn't accept `localhost` in a callback address. Use your own port in place of `3000`, here and in the code above. Open your app at `http://127.0.0.1:3000` too, so the browser sends the cookie back to the callback. Otherwise the callback answers "Start sign-in again."
-- **Callback parsing.** This metadata has no `client_uri`. Use `new URL(req.originalUrl, 'http://127.0.0.1:3000')`.
-- **Cookies.** Some browsers, such as Safari, don't keep `__Host-` cookies over plain HTTP. The callback then gives the same answer. For local runs only, remove `secure: true` and the `__Host-` prefix wherever the cookies are set, read, and cleared.
-- **Default sign-in page.** Certified doesn't see your name, logo, Google setting, or handle setting. New users normally get the handle picker, and every sign-in shows the approval screen again.
+- **Address.** Open your app at `http://127.0.0.1:3000`, with your own port, and not at `localhost`. AT Protocol OAuth doesn't accept `localhost` in a callback address.
+- **Callback.** This metadata has no `client_uri`, so parse the callback with `new URL(req.originalUrl, 'http://127.0.0.1:3000')`.
+- **Cookies.** Safari doesn't keep `__Host-` cookies over plain HTTP, and the callback then answers "Start sign-in again." For local runs only, remove `secure: true` and the `__Host-` prefix.
+- **Sign-in page.** Certified shows its default page, without your logo or settings, and the approval screen appears on every sign-in.
 
-### Use an HTTPS tunnel
+### Test your own metadata
 
-[ngrok](https://ngrok.com/docs/gateway/domains) and [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/get-started/) both work. With ngrok, for example, run `ngrok http 3000`. Go back to the metadata and server setup from earlier in this guide, and put the tunnel's address in place of `app.example.org`. Open your app at that address too, so the cookie and the callback share a host.
-
-- **Keep the address stable.** Your client ID is the full metadata URL, so to Certified a new address is a new app. ngrok gives each free account one fixed address. Cloudflare needs a domain you manage there, because its Quick Tunnels change address every time.
-- **Wait for changes to show.** Certified keeps a copy of your metadata and public keys for up to 10 minutes.
-- **Serve the logo from the tunnel.** The sign-in page only shows a logo from the same address as your metadata. ngrok's free plan shows browsers a warning page first, which can also block the logo.
-- **Expect your client ID on the approval screen.** It appears there instead of your app's name and logo, unless your app is [trusted](#test-as-a-trusted-app). With your signing key in place, returning users who sign in with a code skip this screen.
+To test your logo, handle setting, Google, or signing key, your app needs a public HTTPS address. Use a preview deployment or an HTTPS tunnel to your computer, and put its address in place of `app.example.org`. Keep the same address between runs, because to Certified a new address is a new app. Serve the logo from that address too, or the sign-in page won't show it. Changes to your metadata can take up to 10 minutes to appear.
 
 ### Test as a trusted app
 
-Each Certified server keeps its own short list of trusted apps. Your logo on the sign-in page, brand color, handle setting, and Google don't need it. A trusted app can also:
+Some features only work for apps on a Certified server's trusted list: [custom CSS and a favicon](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-custom-css-and-favicon-for-epds-pages-trusted-clients), [email templates](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-branding), your name and logo on the approval screen, and skipping that screen for new accounts. An app that skips it gets every scope it requests, including email, without asking the user.
 
-- show its name and logo on the approval screen
-- use its own [CSS](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-custom-css-and-favicon-for-epds-pages-trusted-clients) on Certified's pages, its own favicon on the sign-in pages, and its own [email template](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-branding) for the sign-in code
-- skip the approval screen when someone creates their account through it, with `"epds_skip_consent_on_signup": true` in its metadata, if the server allows it. The app then gets every scope it requests, including email, without asking the user
-
-To test these, email your tunnel's client ID, the full metadata URL, to [team@hypercerts.org](mailto:team@hypercerts.org) and ask for it to be trusted on staging. Say if you also want to skip the approval screen, because that is a separate server setting. Being trusted on staging doesn't carry over to production.
+To try these on staging, email your client ID, the full metadata URL, to [team@hypercerts.org](mailto:team@hypercerts.org).
 
 ## Test before going live
 
