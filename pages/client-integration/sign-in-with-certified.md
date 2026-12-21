@@ -54,7 +54,7 @@ On first sign-in, Certified creates a personal [account](/architecture/account-a
 
 ## Set up the server
 
-The examples use the [Node.js OAuth client](https://github.com/bluesky-social/atproto/tree/main/packages/oauth/oauth-client-node) and Express-style routes. Install the client and its signing key helper:
+The examples use the [Node.js OAuth client](https://github.com/bluesky-social/atproto/tree/main/packages/oauth/oauth-client-node) and Express 5 routes. On Express 4, catch errors in the async handlers yourself, or a failed request can stop your server. Install the client and its signing key helper:
 
 ```bash
 npm install @atproto/oauth-client-node @atproto/jwk-jose
@@ -109,7 +109,7 @@ app.get('/login', async (req, res) => {
 })
 ```
 
-Before redirecting the browser, the client sends the request directly to Certified. This is a **pushed authorization request** (PAR). Certified returns a short-lived `request_uri` that identifies the request. The browser takes that reference to Certified, where the user signs in and reviews access.
+Before redirecting the browser, the client sends the request directly to Certified. This is a **pushed authorization request** (PAR). Certified returns a short-lived `request_uri` that identifies the request. The browser takes that reference to Certified, where the user signs in and reviews access on the **approval screen**.
 
 The random value in the cookie ties this attempt to the browser that started it. The library stores your `state` value and returns it from `callback` after checking its own OAuth state.
 
@@ -129,7 +129,8 @@ app.get('/callback', async (req, res) => {
   let result
   try {
     result = await client.callback(params)
-  } catch {
+  } catch (err) {
+    console.error(err)
     return res.status(400).send('Sign-in did not complete. Try again.')
   }
   if (result.state !== nonce) return res.sendStatus(400)
@@ -174,12 +175,12 @@ Set a fresh, opaque session ID in the browser and enforce expiry and logout on y
 
 Certified can't reach `localhost`, so it can't fetch client metadata from your computer. There are two ways to sign in against staging while you develop:
 
-- A **loopback client** needs nothing published. Start here to build the sign-in flow and your sessions.
+- A **loopback client** uses an app ID that AT Protocol reserves for apps on your own computer. There's nothing to publish. Start here to build the sign-in flow and your sessions.
 - An **HTTPS tunnel** gives your local server a public address. Move to it to test your own metadata: logo, handle setting, Google, and signing key.
 
 ### Use a loopback client
 
-AT Protocol OAuth has a built-in client ID for apps running on your own computer, `http://localhost`. The helper below adds your scope and callback to that ID, so Certified has nothing to fetch:
+The reserved client ID is `http://localhost`. The helper below adds your scope and callback to it, so Certified has nothing to fetch:
 
 ```js
 import { NodeOAuthClient, buildAtprotoLoopbackClientMetadata } from '@atproto/oauth-client-node'
@@ -194,32 +195,33 @@ const client = new NodeOAuthClient({ clientMetadata, stateStore, sessionStore })
 
 The rest of this guide works the same, except:
 
-- **No signing key.** Leave out `keyset` and the two metadata routes.
-- **`127.0.0.1` instead of `localhost`.** AT Protocol OAuth doesn't accept `localhost` in a callback address. Any port works. Open your app at `http://127.0.0.1:3000` too, so the browser sends the cookie back to the callback.
+- **No signing key.** Use this block instead of the earlier client setup. Leave out the private key, `keyset`, and the two metadata routes.
+- **`127.0.0.1` instead of `localhost`.** AT Protocol OAuth doesn't accept `localhost` in a callback address. Use your own port in place of `3000`, here and in the code above. Open your app at `http://127.0.0.1:3000` too, so the browser sends the cookie back to the callback. Otherwise the callback answers "Start sign-in again."
 - **Callback parsing.** This metadata has no `client_uri`. Use `new URL(req.originalUrl, 'http://127.0.0.1:3000')`.
-- **Cookies.** Some browsers, such as Safari, don't keep `__Host-` cookies over plain HTTP. The callback then answers "Start sign-in again." For local runs only, remove `secure: true` and the `__Host-` prefix wherever the cookies are set, read, and cleared.
-- **Default sign-in page.** Certified doesn't see your name, logo, Google setting, or handle setting. New users normally get the handle picker, and every sign-in asks the user to approve access again.
+- **Cookies.** Some browsers, such as Safari, don't keep `__Host-` cookies over plain HTTP. The callback then gives the same answer. For local runs only, remove `secure: true` and the `__Host-` prefix wherever the cookies are set, read, and cleared.
+- **Default sign-in page.** Certified doesn't see your name, logo, Google setting, or handle setting. New users normally get the handle picker, and every sign-in shows the approval screen again.
 
 ### Use an HTTPS tunnel
 
-[Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/) and [ngrok](https://ngrok.com) both work. Go back to the metadata and server setup from earlier in this guide, and put the tunnel's address in place of `app.example.org`. Open your app at that address too, so the cookie and the callback share a host.
+[ngrok](https://ngrok.com/docs/gateway/domains) and [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/get-started/) both work. With ngrok, for example, run `ngrok http 3000`. Go back to the metadata and server setup from earlier in this guide, and put the tunnel's address in place of `app.example.org`. Open your app at that address too, so the cookie and the callback share a host.
 
-- Choose a tunnel address that stays the same between runs. Your client ID is the full metadata URL, so to Certified a new address is a new app.
-- Certified keeps a copy of your metadata and public keys for up to 10 minutes. A change can take that long to show.
-- Your logo appears on the sign-in page. The screen where users approve access shows your app's address instead of its name and logo, unless your app is trusted.
+- **Keep the address stable.** Your client ID is the full metadata URL, so to Certified a new address is a new app. ngrok gives each free account one fixed address. Cloudflare needs a domain you manage there, because its Quick Tunnels change address every time.
+- **Wait for changes to show.** Certified keeps a copy of your metadata and public keys for up to 10 minutes.
+- **Serve the logo from the tunnel.** The sign-in page only shows a logo from the same address as your metadata. ngrok's free plan shows browsers a warning page first, which can also block the logo.
+- **Expect your client ID on the approval screen.** It appears there instead of your app's name and logo, unless your app is [trusted](#test-as-a-trusted-app). With your signing key in place, returning users who sign in with a code skip this screen.
 
 ### Test as a trusted app
 
-Each Certified server keeps its own short list of trusted apps. Your logo, brand color, handle setting, and Google work without being on it. A trusted app can also:
+Each Certified server keeps its own short list of trusted apps. Your logo on the sign-in page, brand color, handle setting, and Google don't need it. A trusted app can also:
 
-- show its name and logo on the screen where users approve access
-- use its own [CSS and favicon](https://github.com/hypercerts-org/ePDS/blob/main/docs/configuration.md#branding-injection-css-and-favicon) on Certified's pages, and its own template for the sign-in code email
-- skip the approval screen when someone creates their account through it, with `"epds_skip_consent_on_signup": true` in its metadata, if the server allows it
+- show its name and logo on the approval screen
+- use its own [CSS](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-custom-css-and-favicon-for-epds-pages-trusted-clients) on Certified's pages, its own favicon on the sign-in pages, and its own [email template](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-branding) for the sign-in code
+- skip the approval screen when someone creates their account through it, with `"epds_skip_consent_on_signup": true` in its metadata, if the server allows it. The app then gets every scope it requests, including email, without asking the user
 
-To test these, email your tunnel's client ID, the full metadata URL, to [team@hypercerts.org](mailto:team@hypercerts.org) and say which of them you need on staging. Being trusted on staging doesn't carry over to production.
+To test these, email your tunnel's client ID, the full metadata URL, to [team@hypercerts.org](mailto:team@hypercerts.org) and ask for it to be trusted on staging. Say if you also want to skip the approval screen, because that is a separate server setting. Being trusted on staging doesn't carry over to production.
 
 ## Test before going live
 
-Use dedicated staging accounts. Try a new user and a returning user, decline email sharing, and cancel the entire request. Confirm that canceling never creates an app session and that a returning user gets the same DID. If you offer Google, test both sign-in methods with the same address.
+Use dedicated staging accounts. Try a new user and a returning user, decline email sharing, and cancel with **Deny access** on the approval screen. Confirm that canceling never creates an app session and that a returning user gets the same DID. If you offer Google, test both sign-in methods with the same address.
 
 For production, switch to the [production Certified PDS](/reference/services#production) and use your production client ID, callback URL and signing key. See the [ePDS integration tutorial](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md) for email-first sign-in, branding and more client options.
