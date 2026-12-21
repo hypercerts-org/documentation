@@ -159,7 +159,7 @@ The steps name the screen on [certified.app](/reference/services/certified-app) 
 1. **Add the new owner as a member**, if they aren't one yet. They need their own account first. On certified.app, choose Add member under Members. The method is `app.certified.group.member.add`, with their DID as `memberDid` and `member` as the `role`.
 2. **Propose the transfer.** On certified.app, open the organization's Settings and pick the new owner under Transfer ownership. The method is `app.certified.group.ownershipTransfer.propose`, with their DID or handle as `newOwner`. Nothing moves yet. A proposal lapses after 7 days.
 3. **The new owner accepts**, in the same place in Settings or through your application. The method is `app.certified.group.ownershipTransfer.accept`, called with a service token from their signed-in session. An API key can't accept. You become an admin, which is enough for steps 4 and 6.
-4. **Move the account's email.** Wait until the new owner has accepted, because whoever has the email can reset the password, and canceling a transfer doesn't bring the email back. In the organization's Settings on certified.app:
+4. **Move the account's email.** In the organization's Settings on certified.app:
    - Ask the new owner which address to use. If their own account is on the same PDS, it can't be the one they sign in with. A shared team address or a plus address works, such as `name+org@example.org`.
    - The group has a password of its own, separate from your sign-in. If you don't have it, set one under Password: enter the group's current email and use the code sent there.
    - Unlock Email with that password and enter the new address. If the current address is verified, you also need a code sent there.
