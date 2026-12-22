@@ -77,10 +77,14 @@ Certified operates hosted CGS instances for its environments (used by "create a 
 
 Applications authenticate users via AT Protocol OAuth. Users authorize your app through their PDS and never share credentials with your application. The [Sign in with Certified guide](/client-integration/sign-in-with-certified) shows how to request a DID and optional email access without requesting permission to write records.
 
+### OAuth (for the Entryway)
+
+On [staging](/reference/services#staging), Certified accounts sign in through the [Entryway](/reference/services/entryway). It handles the email code and issues a standard AT Protocol authorization code to your app. Production still uses ePDS, described next.
+
 ### OAuth (for ePDS)
 The ePDS (extended PDS) adds email/passwordless login on top of the standard PDS, without modifying the underlying AT Protocol PDS code. When a user authenticates, the ePDS Auth Service handles the OTP flow and then issues a standard AT Protocol authorization code back to your app.
 
-For a sign-in button, let ePDS collect the email address. If your app collects it first, follow the [email-first flow in the ePDS tutorial](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#flow-1--app-has-its-own-email-form). It passes the email as a login hint in both the pushed authorization request and the browser redirect.
+For a sign-in button, let ePDS collect the email address. If your app collects it first, follow the [email-first flow in the ePDS tutorial](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#flow-1--app-has-its-own-email-form). It passes the email as a login hint in both the pushed authorization request and the browser redirect. On the Entryway, pass it in the browser redirect only.
 
 {% callout type="note" %}
 See [ePDS (extended PDS)](https://github.com/hypercerts-org/ePDS/blob/main/docs/architecture.md) for integration examples, handle mode configuration, and client metadata options. A ready-made skill that implements the full ePDS OAuth flow is available at `.agents/skills/epds-login/SKILL.md` in the [ePDS repository](https://github.com/hypercerts-org/ePDS).

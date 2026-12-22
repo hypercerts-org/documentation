@@ -15,7 +15,7 @@ This page covers how to test your Hypercerts integration locally, the validation
 
 Run a local PDS to avoid polluting production data. Self-host a test instance using the [ATProto PDS distribution](https://github.com/bluesky-social/pds) and follow the [ATProto self-hosting guide](https://atproto.com/guides/self-hosting).
 
-If you don't want to run your own instance, you can point your staging environment at `dev.certified.app` — the Certified-operated staging ePDS. It's the usual target for app developers building on Hypercerts who want to offer "Sign in with Certified". See [Certified PDSs](/reference/services/certified-pdss) for the caveats that apply.
+If you don't want to run your own instance, use the Certified staging services. Use the staging [Entryway](/reference/services/entryway) for all development and sign-in. The staging ePDS, `dev.certified.app`, will be retired soon. See [Staging](/reference/services#staging) for every address and for what hasn't moved to the Entryway yet.
 
 Point your ATProto client to the local instance instead of production:
 

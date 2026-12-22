@@ -5,7 +5,7 @@ description: Release status of the account entryway and its relationship to exis
 
 # Entryway Releases
 
-**Under development.** The account entryway does not yet have a separately published component release or a registered entryway changelog for this site.
+**Under development.** The [Entryway](/reference/services/entryway) is available for testing on [staging](/reference/services#staging). The [changelog](https://github.com/hypercerts-org/hypercerts-entryway/blob/main/CHANGELOG.md) documents the release details and changes in each.
 
 The [Entryway source repository](https://github.com/hypercerts-org/hypercerts-entryway) contains its current development work, not a published release history.
 

@@ -1,11 +1,13 @@
 ---
 title: Entryway
-description: The service that will sign users in to their Certified accounts, and how applications sign users in with AT Protocol OAuth today.
+description: The service that signs users in to their Certified accounts. Available on staging, with production sign-in still on ePDS.
 ---
 
 # Entryway
 
-The Entryway is the service that signs users in to their Certified accounts and connects them to the server that stores their records. It is under development. Today the Certified PDSs handle sign-in themselves, and your application integrates with them through AT Protocol OAuth, the same protocol the Entryway uses. This page explains how sign-in works and what to build now.
+The Entryway is the service that signs users in to their Certified accounts and connects them to the server that stores their records. Your application integrates with it through AT Protocol OAuth.
+
+The Entryway is available on staging at `https://auth.hypercerts.dev`. In production, the Certified PDSs still handle sign-in themselves, through the same protocol. This page explains how sign-in works and how to test against the Entryway now.
 
 ## Where it fits
 
@@ -27,17 +29,17 @@ The application never sees a password or a login code. It also needs no prior re
 
 ## How it works
 
-### Sign-in today
+### Production sign-in today
 
-"Sign in with Certified" currently runs on [ePDS](https://github.com/hypercerts-org/ePDS), the extended PDS software on the Certified PDSs. ePDS adds email login to the standard OAuth flow. When your application redirects the user, ePDS asks for their email address, sends a one-time code, and checks the code the user enters. A first-time user gets an account created on the spot and picks a handle. ePDS then returns a standard authorization code to your application. Because a Certified PDS is otherwise a standard PDS, users who have set a password can also sign in the standard AT Protocol way, with their handle and password.
+In production, "Sign in with Certified" runs on [ePDS](https://github.com/hypercerts-org/ePDS), the extended PDS software on the Certified PDSs. ePDS adds email login to the standard OAuth flow. When your application redirects the user, ePDS asks for their email address, sends a one-time code, and checks the code the user enters. A first-time user gets an account created on the spot and picks a handle. ePDS then returns a standard authorization code to your application. Because a Certified PDS is otherwise a standard PDS, users who have set a password can also sign in the standard AT Protocol way, with their handle and password.
 
 Nothing in this is specific to Certified from your application's side. It runs a normal AT Protocol OAuth flow, and any AT Protocol OAuth client library can do it.
 
 ### What the Entryway changes
 
-In AT Protocol, an entryway is a single front door for a group of PDSs. Users sign in and manage their account at one address, and the entryway routes each account to the PDS that stores its repository (the account's collection of records). The Entryway takes over the sign-in role that ePDS has today, including email and one-time-code login, so that the PDSs behind it can be standard AT Protocol PDSs.
+In AT Protocol, an entryway is a single front door for a group of PDSs. Users sign in and manage their account at one address, and the entryway routes each account to the PDS that stores its repository (the account's collection of records). The Entryway takes over the sign-in role that ePDS has in production, including email and one-time-code login, so that the PDSs behind it can be standard AT Protocol PDSs.
 
-Applications keep using AT Protocol OAuth. The details of the Entryway, and anything an existing integration has to change, will be documented here when it is released.
+Applications keep using AT Protocol OAuth. If your application already works with ePDS, check the [differences between staging and production](/client-integration/sign-in-with-certified#staging-and-production-differences): the approval screen, email permission, Google sign-in, branding and email-first sign-in. Staging accounts are separate from production accounts.
 
 ### Permissions
 
@@ -49,11 +51,11 @@ The tokens the application receives are bound to a key that the application hold
 
 ## Using it from your application
 
-Until the Entryway is released, sign users in by running AT Protocol OAuth against the Certified PDS:
+Sign users in by running AT Protocol OAuth against the staging Entryway or the production Certified PDS. The [Sign in with Certified guide](/client-integration/sign-in-with-certified) has the complete server code.
 
 1. **Publish client metadata.** Host a JSON file at a public HTTPS URL that names your application, its callback URL, and the scopes it requests. The URL of that file is your client ID.
 2. **Create an OAuth client.** Use an AT Protocol OAuth library such as [`@atproto/oauth-client-node`](https://github.com/bluesky-social/atproto/tree/main/packages/oauth/oauth-client-node), giving it the same metadata, a signing key, and somewhere to store state and sessions.
-3. **Start sign-in.** Call `authorize` with the PDS address for a plain sign-in button, or with a handle or DID if you already know the user.
+3. **Start sign-in.** Call `authorize` with the Entryway or PDS address for a plain sign-in button, or with a handle or DID if you already know the user.
 4. **Handle the callback.** Exchange the redirect for a session, then use that session for authenticated requests.
 
 ```ts
@@ -70,20 +72,21 @@ const client = new NodeOAuthClient({
 })
 
 // Sign-in button: send the user's browser to this URL
-const authUrl = await client.authorize('https://certified.one')
+// Staging Entryway. In production, use https://certified.one
+const authUrl = await client.authorize('https://auth.hypercerts.dev')
 
 // Callback route: exchange the redirect for a session
 const { session } = await client.callback(new URLSearchParams(callbackQuery))
 console.log(session.did) // the signed-in account
 ```
 
-If your application has its own email field, it can pass the address as `login_hint` so the user goes straight to the code screen. The library's `authorize` method does not accept an email address, so this variant builds the authorization request by hand. The [ePDS tutorial](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md) covers both variants, the full client metadata, and key setup.
+If your application has its own email field, it can pass the address as `login_hint` so the user goes straight to the code screen. The library's `authorize` method does not accept an email address, so this variant builds the authorization request by hand. On the Entryway, add the email to the browser redirect to `/oauth/authorize` and leave it out of the pushed authorization request, which accepts only a handle or DID. The [ePDS tutorial](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md) covers the ePDS version, the full client metadata, and key setup.
 
-Point production applications at the production Certified PDS and your staging environment at the staging one. Hostnames are listed under [Running services](/reference/services#running-services). Users with other AT Protocol accounts, such as Bluesky accounts, sign in through the same client with their own handle.
+Point production applications at the production Certified PDS and your staging environment at the staging Entryway. The staging ePDS will be retired soon. Hostnames are listed under [Running services](/reference/services#running-services). Users with other AT Protocol accounts, such as Bluesky accounts, sign in through the same client with their own handle.
 
 ## Status and source
 
-The Entryway is under development and has no published release. Follow its progress on [Entryway releases](/releases/entryway). Its source code is not public yet. The sign-in layer in use today is in the public [ePDS repository](https://github.com/hypercerts-org/ePDS). Running your own instance is outside the scope of this documentation for now.
+The Entryway is running on staging. It is still under development and has no published release. Follow its progress on [Entryway releases](/releases/entryway). Its source code is in the [Entryway repository](https://github.com/hypercerts-org/hypercerts-entryway). The sign-in layer in production is in the [ePDS repository](https://github.com/hypercerts-org/ePDS). Running your own instance is outside the scope of this documentation for now.
 
 ## Related
 

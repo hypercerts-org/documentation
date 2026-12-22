@@ -11,7 +11,7 @@ A Certified account is an account on AT Protocol, the open network that Hypercer
 
 ## Where it fits
 
-certified.app is the part of the stack that end users see. The account it manages lives on a [Certified PDS](/reference/services/certified-pdss). A PDS (Personal Data Server) is the server that stores an account's records. Signing in is handled by the PDS today and by the [Entryway](/reference/services/entryway), the sign-in service under development, once it is released. Group accounts created here are run by the [Certified Group Service (CGS)](/reference/services/certified-group-service), which lets several people manage one account. Your application sits beside certified.app, not behind it: both are clients of the same account. The [services overview](/reference/services) has the full diagram.
+certified.app is the part of the stack that end users see. The account it manages lives on a [Certified PDS](/reference/services/certified-pdss). A PDS (Personal Data Server) is the server that stores an account's records. In production, the PDS handles sign-in. The [Entryway](/reference/services/entryway), the sign-in service under development, is taking over that role and is available on staging. Group accounts created here are run by the [Certified Group Service (CGS)](/reference/services/certified-group-service), which lets several people manage one account. Your application sits beside certified.app, not behind it: both are clients of the same account. The [services overview](/reference/services) has the full diagram.
 
 ## AT Protocol background
 
