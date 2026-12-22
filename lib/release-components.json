@@ -46,7 +46,8 @@
     "id": "entryway",
     "title": "Entryway",
     "path": "/releases/entryway",
-    "description": "The account entryway is under development; its release history will be linked here."
+    "sourceId": "entryway-changelog",
+    "description": "Sign-in for Certified accounts, available on staging."
   },
   {
     "id": "relay",

@@ -86,7 +86,7 @@ Point production applications at the production Certified PDS and your staging e
 
 ## Status and source
 
-The Entryway is running on staging. It is still under development and has no published release. Follow its progress on [Entryway releases](/releases/entryway). Its source code is in the [Entryway repository](https://github.com/hypercerts-org/hypercerts-entryway). The sign-in layer in production is in the [ePDS repository](https://github.com/hypercerts-org/ePDS). Running your own instance is outside the scope of this documentation for now.
+The Entryway is running on staging. It is still under development. See [Entryway releases](/releases/entryway) for what changed in each version. Its source code is in the [Entryway repository](https://github.com/hypercerts-org/hypercerts-entryway). The sign-in layer in production is in the [ePDS repository](https://github.com/hypercerts-org/ePDS). Running your own instance is outside the scope of this documentation for now.
 
 ## Related
 
