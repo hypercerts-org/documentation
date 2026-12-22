@@ -89,11 +89,11 @@ A public statement by one account that it vouches for another account or its wor
 
 #### Entryway
 
-The service that signs users in to their Certified accounts and connects them to the PDS that stores their records. It is under development and will take over sign-in from [ePDS](#epds-extended-pds). See [Entryway](/reference/services/entryway).
+The service that signs users in to their Certified accounts and connects them to the PDS that stores their records. It is under development, runs on staging, and will take over production sign-in from [ePDS](#epds-extended-pds). See [Entryway](/reference/services/entryway).
 
 #### ePDS (extended PDS)
 
-A standard PDS with an added sign-in layer: users log in with an email address and a one-time code. The Certified PDSs run ePDS today. The [Entryway](#entryway) will replace this role.
+A standard PDS with an added sign-in layer: users log in with an email address and a one-time code. The production Certified PDS runs ePDS today. The [Entryway](#entryway) will replace this role.
 
 #### Evaluation
 

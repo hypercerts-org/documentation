@@ -29,7 +29,7 @@ const steps = [
   },
   {
     title: 'Sign in and review access',
-    detail: 'The user signs in on Certified and reviews the permissions. They can approve sign-in without sharing their email address.',
+    detail: 'The user signs in on Certified, reviews the permissions your app requested, and allows or refuses access. Your app receives only what was granted.',
     messages: [[browser, certified, 'Sign-in and consent']],
   },
   {

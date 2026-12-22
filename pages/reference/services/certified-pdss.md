@@ -25,7 +25,7 @@ Hosting an account means the PDS stores its repository, serves its records, keep
 
 The Certified PDSs run [ePDS](https://github.com/hypercerts-org/ePDS), an extended PDS. ePDS is a standard AT Protocol PDS wrapped with an extra sign-in layer: users log in with their email address and a one-time code, with no password. A new user gets a DID, a handle, and a repository on first login, without needing to know what any of those are. Each PDS is paired with an auth service that handles the email step. Applications don't call the auth service. In every other respect, a Certified PDS behaves like any AT Protocol PDS, so standard AT Protocol sign-in with a handle and password also works.
 
-Sign-in is moving to the [Entryway](/reference/services/entryway), which will take over the email step from ePDS. Until it is released, ePDS is how users sign in to a Certified PDS.
+Sign-in is moving to the [Entryway](/reference/services/entryway), which takes over the email step from ePDS. It is running on [staging](/reference/services#staging), where the ePDS will be retired soon, so use the Entryway for all development and sign-in. In production, ePDS is still how users sign in to a Certified PDS.
 
 ### What a Certified PDS stores
 
@@ -68,7 +68,7 @@ curl --get https://certified.one/xrpc/com.atproto.repo.getRecord \
 
 The response contains the record's AT-URI, its CID (a hash of its content), and the record itself in `value`. To list every record in a collection, call `com.atproto.repo.listRecords` with the same `repo` and `collection`. Send these requests to the PDS named in the account's DID document, which is a Certified PDS only for Certified accounts. To read records across many accounts, use [Jetstream](/reference/services/relay) or the [Hypercerts API](/reference/services/hypercerts-api) instead of calling each PDS.
 
-**Writing.** Your application first signs the user in with AT Protocol OAuth. The [Entryway](/reference/services/entryway) page shows how, both today and after the Entryway is released. With the resulting session it can use the [Hypercerts SDK](/reference/sdk) or call `com.atproto.repo.createRecord`, `putRecord`, or `deleteRecord` directly on the user's PDS. Use the production PDS for live applications and the staging PDS for your own staging environment.
+**Writing.** Your application first signs the user in with AT Protocol OAuth. The [Entryway](/reference/services/entryway) page shows how, on staging and in production. With the resulting session it can use the [Hypercerts SDK](/reference/sdk) or call `com.atproto.repo.createRecord`, `putRecord`, or `deleteRecord` directly on the user's PDS. Use the production PDS for live applications and the staging PDS for your own staging environment.
 
 **Checking an instance.** `/health` returns the ePDS version an instance runs, and the standard `/xrpc/_health` returns the version of the underlying PDS.
 

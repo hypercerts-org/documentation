@@ -21,7 +21,7 @@ Write records to an account's repository on its Personal Data Server (PDS). To s
 | Stream changes or build an index | [Relay and Jetstream](/reference/services/relay) |
 | Manage my Certified account | [certified.app](/reference/services/certified-app) |
 
-Certified PDSs handle sign-in today. They call the email service for you. The [Entryway](/reference/services/entryway) is under development.
+In production, Certified PDSs handle sign-in and call the email service for you. On staging, test sign-in through the [Entryway](/reference/services/entryway), which will take over that role.
 
 ## Running services
 
@@ -55,12 +55,19 @@ Use staging to test your integration before release. Both `dev.` and `staging.` 
 | Service | Base URL and identity |
 |---|---|
 | Hypercerts API | `https://api.staging.hypercerts.dev` |
-| Certified PDS | `https://dev.certified.app` |
+| Entryway | `https://auth.hypercerts.dev` |
+| Certified PDS (ePDS) | `https://dev.certified.app` |
 | Group service | `https://dev.groups.certified.app` {% br /%} `did:web:dev.groups.certified.app` |
 | Feed Service | `https://dev.feed.hypercerts.dev` {% br /%} `did:web:dev.feed.hypercerts.dev` |
 | Relay | `wss://relay.staging.hypercerts.dev` |
 | Jetstream | `wss://jetstream.staging.hypercerts.dev` |
-| Email sign-in | `auth.dev.certified.app` |
+| Email sign-in (ePDS) | `auth.dev.certified.app` |
+
+{% callout type="warning" title="The staging ePDS will be retired soon" %}
+Use the Entryway, `https://auth.hypercerts.dev`, for all development and sign-in. Don't build anything new on `dev.certified.app`.
+{% /callout %}
+
+The Entryway and `dev.certified.app` host separate accounts, and new handles on the Entryway end in `.hypercerts.cloud`. Two services haven't moved yet: the staging group service still creates group accounts on `dev.certified.app`.
 
 ### Test
 

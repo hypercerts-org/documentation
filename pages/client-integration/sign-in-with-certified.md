@@ -11,11 +11,19 @@ This example uses [AT Protocol OAuth](https://atproto.com/specs/oauth), the auth
 
 {% sign-in-flow /%}
 
+{% callout type="info" title="Staging and production use different sign-in services" %}
+Staging sign-in runs on the [Entryway](/reference/services/entryway) at `https://auth.hypercerts.dev`. Production sign-in still runs on ePDS at `https://certified.one`. The code in this guide works on both. See [Staging and production differences](#staging-and-production-differences) before you go live.
+
+The staging ePDS, `dev.certified.app`, will be retired soon. Use the Entryway for all development and sign-in.
+{% /callout %}
+
 ## Choose what to request
 
 An OAuth **scope** names a permission. Start with `atproto` for sign-in by DID. For example, a reading list app can save a user's bookmarks under their DID without ever asking for an email address.
 
-An invitation-only app might also need to check which email address received an invitation. This guide uses that example and requests `atproto account:email`. The user can decline email sharing and still sign in. Neither scope grants permission to publish records.
+An invitation-only app might also need to check which email address received an invitation. This guide uses that example and requests `atproto account:email`. Neither scope grants permission to publish records.
+
+Request `account:email` only if you need it, and always handle a sign-in without an email. How the user can refuse it [differs between staging and production](#staging-and-production-differences).
 
 ## Publish your client metadata
 
@@ -48,7 +56,7 @@ Replace `app.example.org` with your own host. Serve this document at `/client-me
 
 ### What the user sees
 
-Certified offers an email code. `epds_social_providers` also offers Google when the server has it enabled. You can supply a `logo_uri` and `brand_color` to customize the sign-in page.
+Certified offers an email code. `epds_social_providers` also offers Google when the server has it enabled; on the staging Entryway, Google sign-in is coming soon. You can supply a `logo_uri` and `brand_color` to customize the sign-in page, though [where they apply depends on the environment](#staging-and-production-differences).
 
 On first sign-in, Certified creates a personal [account](/architecture/account-and-identity) for the verified address if none exists. The `random` setting skips the handle picker and assigns a public username. Use `picker-with-random` to let users choose instead. Explain this before sending users to Certified: the DID and handle are public, and the account can exist even if the user later denies your app access.
 
@@ -91,7 +99,7 @@ Serve the original metadata so it includes the Certified-specific fields. `clien
 
 ## Start sign-in
 
-Link the button to `/login`. Pass the address of the [Certified Personal Data Server (PDS)](/reference/services/certified-pdss) that hosts the accounts. Start with staging. The OAuth client discovers the sign-in and token endpoints for you.
+Link the button to `/login`. Pass the address of the service that signs users in. Start with the staging [Entryway](/reference/services/entryway), `https://auth.hypercerts.dev`. The OAuth client discovers the sign-in and token endpoints for you.
 
 ```js
 import { randomBytes } from 'node:crypto'
@@ -100,7 +108,7 @@ const cookie = { httpOnly: true, secure: true, sameSite: 'lax', path: '/' }
 
 app.get('/login', async (req, res) => {
   const nonce = randomBytes(32).toString('base64url')
-  const url = await client.authorize('https://dev.certified.app', {
+  const url = await client.authorize('https://auth.hypercerts.dev', {
     scope: clientMetadata.scope,
     state: nonce,
   })
@@ -164,7 +172,7 @@ async function verifiedEmail(session) {
 }
 ```
 
-Certified verifies an address at sign-up, but sharing it with your app is a separate choice. If you need a verified email to accept an invitation and the helper returns `null`, offer your own verification step or explain why you need the address. For DID-only sign-in, omit `account:email` from the metadata and skip the helper entirely.
+Certified verifies an address at sign-up, but your app can read it only with the `account:email` permission. If you need a verified email to accept an invitation and the helper returns `null`, offer your own verification step or explain why you need the address. For DID-only sign-in, omit `account:email` from the metadata and skip the helper entirely.
 
 ## Keep your own session
 
@@ -196,16 +204,34 @@ This replaces the earlier client setup, including the private key and the two me
 
 ### Test your own metadata
 
-To test your logo, handle setting, Google, or signing key, your app needs a public HTTPS address. Use a preview deployment or an HTTPS tunnel to your computer, and put its address in place of `app.example.org`. Keep the same address between runs, because to Certified a new address is a new app. Serve the logo from that address too, or the sign-in page won't show it. Changes to your metadata can take up to 10 minutes to appear.
+To test your logo, handle setting, Google, or signing key, your app needs a public HTTPS address. On the staging Entryway, branding also requires your app to be [trusted](#test-as-a-trusted-app), your logo appears only in emails, and Google sign-in is coming soon. Use a preview deployment or an HTTPS tunnel to your computer, and put its address in place of `app.example.org`. Keep the same address between runs, because to Certified a new address is a new app. Serve your logo and favicons from that address too, or they won't load. Changes to your metadata can take up to 10 minutes to appear.
 
 ### Test as a trusted app
 
-Some features only work for apps on a Certified server's trusted list: [custom CSS and a favicon](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-custom-css-and-favicon-for-epds-pages-trusted-clients), [email templates](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-branding), your name and logo on the approval screen, and skipping that screen for new accounts. An app that skips it gets every scope it requests, including email, without asking the user.
+Some features only work for apps on a Certified server's trusted list:
+
+- [Custom CSS and a favicon](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-custom-css-and-favicon-for-epds-pages-trusted-clients), and `brand_color` on the Entryway.
+- [Email templates](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-branding).
+- Your name and logo on the approval screen in production. The staging Entryway shows every app's name and no logo.
+- Skipping the approval screen for new accounts, if your metadata also sets `"epds_skip_consent_on_signup": true`. An app that skips it gets every scope it requests, including email, without asking the user.
 
 To try these on staging, email your client ID, the full metadata URL, to [team@hypercerts.org](mailto:team@hypercerts.org).
 
+## Staging and production differences
+
+Staging runs the Entryway and production runs ePDS. A test that passes on staging doesn't cover the production-only behavior in this table:
+
+| | Staging (Entryway) | Production (ePDS) |
+|---|---|---|
+| Approval screen buttons | **Allow access** and **Cancel** | **Authorize** and **Deny access** |
+| Email permission | For now, the user allows everything you request or cancels. A fix is planned | The user can decline email sharing and still sign in |
+| Google sign-in | Coming soon | `"epds_social_providers": ["google"]`, when the server has it enabled |
+| `brand_color` | Trusted apps only | Any app |
+| `logo_uri` | Used only in a trusted app's email templates | Shown on the sign-in page |
+| Email as `login_hint`, if your app collects it | In the browser redirect only | In the pushed request and the browser redirect |
+
 ## Test before going live
 
-Use dedicated staging accounts. Try a new user and a returning user, decline email sharing, and cancel with **Deny access** on the approval screen. Confirm that canceling never creates an app session and that a returning user gets the same DID. If you offer Google, test both sign-in methods with the same address.
+Use dedicated staging accounts. Try a new user and a returning user, and refuse access on the approval screen. Confirm that refusing never creates an app session and that a returning user gets the same DID.
 
-For production, switch to the [production Certified PDS](/reference/services#production) and use your production client ID, callback URL and signing key. See the [ePDS integration tutorial](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md) for email-first sign-in, branding and more client options.
+For production, change the `authorize` address to the [production Certified PDS](/reference/services#production), `https://certified.one`, and use your production client ID, callback URL and signing key. Also check that sign-in works when the user declines email sharing. If you offer Google, test both sign-in methods with the same address. See the [ePDS integration tutorial](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md) for email-first sign-in, branding and more client options.
