@@ -131,11 +131,18 @@ Applies to the Certified Group Service, Relay and Jetstream, Feed Service, Label
 - [ ] If an endpoint, hostname, or service identity changed, update **Running services** on `pages/reference/services/index.md`. That is the only place endpoints are listed.
 - [ ] If the change affects how applications integrate, update the relevant Client Integration page.
 
+### A new Entryway version
+
+The version badge updates through the hourly refresh once the release is published on GitHub; a tag alone does not change it. The release page does not update on its own. `pages/releases/entryway.md` is written by hand for people signing in and app developers, because the upstream changelog is mostly for operators.
+
+- [ ] Add the version at the top with its date. Summarize only what users or app developers will notice, and leave operator changes to the linked changelog.
+- [ ] Follow the by-hand steps for a running service above.
+
 ### A component's first stable release
 
-The SDK badge and install instructions follow npm `beta` until `latest` reaches v3, then follow `latest`. Entryway remains **Under development**.
+The SDK badge and install instructions follow npm `beta` until `latest` reaches v3, then follow `latest`.
 
-- [ ] Register its changelog in `docs-sources.yml` with `trackRelease: true`, set its `sourceId` in `lib/release-components.json`, and replace its page under `pages/releases/` with an `externalDoc` wrapper. [Build-time changelog imports](remote-markdown.md) has the steps.
+- [ ] Register its changelog in `docs-sources.yml` with `trackRelease: true`, set its `sourceId` in `lib/release-components.json`, and replace its page under `pages/releases/` with an `externalDoc` wrapper. [Build-time changelog imports](remote-markdown.md) has the steps. The Entryway is already connected; keep its hand-written page.
 - [ ] Update the package or service page. For the SDK, check npm tags, remove the beta label and update installation instructions when `latest` moves.
 - [ ] For a service, update its row in the components table and in **Running services** on the services overview.
 - [ ] Search the pages for "under development" and for the component's name, and update what is no longer true: the Client Integration info box and integration path, the Hypercerts API service page, the Glossary, and the FAQ.

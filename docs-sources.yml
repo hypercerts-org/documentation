@@ -53,6 +53,13 @@ sources:
     trackRelease: true
     releaseTagPrefix: '@hypercerts-org/certified-group-service@'
 
+  - id: entryway-changelog
+    title: Entryway changelog
+    repo: hypercerts-org/hypercerts-entryway
+    ref: main
+    path: CHANGELOG.md
+    trackRelease: true
+
   - id: relay-changelog
     title: Hypercerts Relay changelog
     repo: hypercerts-org/hypercerts-relay

@@ -38,10 +38,9 @@ test('component versions are independent of the protocol line and missing releas
   assert.equal(byId.api.changelogUrl, 'https://github.com/hypercerts-org/api/blob/main/happyview-modules/CHANGELOG.md');
   assert.equal(byId.sdk.version, null);
   assert.equal(byId.sdk.label, 'Beta');
-  for (const id of ['entryway', 'relay']) {
-    assert.equal(byId[id].version, null);
-    assert.equal(byId[id].label, 'Under development');
-  }
+  assert.equal(byId.entryway.label, 'v0.6.0');
+  assert.equal(byId.relay.version, null);
+  assert.equal(byId.relay.label, 'Under development');
   assert(byId.relay.changelogUrl);
   assert.equal(byId.sdk.changelogUrl, null);
 });
