@@ -9,6 +9,38 @@ The [Entryway](/reference/services/entryway) signs users in to their Certified a
 
 These notes cover the changes you are most likely to notice. For every change, including upgrade steps for operators, see the [full changelog](https://github.com/hypercerts-org/hypercerts-entryway/blob/main/CHANGELOG.md).
 
+## 0.4.0: Refreshed sign-in, custom domain handles and safety updates
+
+2026-12-23
+
+**Signing in**
+
+- **Refreshed screens and branding.** The sign-in, code, handle, consent and email screens now match the ePDS layout and show the service as **Certified**.
+- **Remembered accounts.** When you sign in on a browser with remembered accounts, those accounts appear first so you can pick one without a new code while the session is fresh.
+- **Clearer codes and consent.** The code page masks your email address and uses one box per digit. The consent page lists permissions in plain words, always shows the app's full address, and shows a custom name and logo only for trusted apps.
+- **Paused migrations.** If an incoming account migration is paused, you can now sign in with an email code to finish it instead of seeing "Account not found".
+- **Terms and privacy links.** Once configured, sign-in pages show links to Certified's Terms of Use and Privacy Policy.
+
+**Managing your account**
+
+- **Use your own domain as a handle.** You can set a domain you own as your handle from account settings or the API after verifying it with a DNS TXT record or `.well-known/atproto-did` file. Handle changes also accept uppercase letters and deactivated accounts.
+- **Confirm scheduled deletion by email.** Scheduling account deletion now happens in account settings under **Account status and deletion** with an emailed code (7, 30 or 90 days). Reactivating cancels the deletion, and deactivating again no longer clears the date.
+- **Update an unconfirmed email.** Accounts with an unconfirmed email address can now update it on `/recover/email` using their handle or DID, main password and an emailed code.
+- **Account takedowns.** Taken-down accounts cannot sign in with email or OAuth, change settings or resolve their handle. Password sign-in returns `AccountTakedown`, or a two-hour limited session when `allowTakendown: true` is passed.
+- **Interrupted moves.** Incoming migrations overtaken by a change on the source server now free the DID, handle and email so you can prepare the move again.
+
+**For app developers**
+
+- **Sign-in rate limits.** `POST /oauth/par` now returns `429 rate_limit_exceeded` with `Retry-After` past 5-minute limits: 3000 for confidential clients, 50 for public clients per IP and 3000 per IP across all clients.
+- **Request size limit.** Authorization requests whose permission sets and space declarations exceed 64 KiB fail with `invalid_scope`.
+- **Client branding.** Trusted clients' `branding.css` now applies under the Content Security Policy. Only trusted clients show their custom name and logo on sign-in, consent and email screens.
+- **`deleteAfter` removed.** `com.atproto.server.deactivateAccount` with `deleteAfter` now returns `400 InvalidRequest` for all callers; omit it to deactivate without deleting.
+- **Email API changes.** `com.atproto.server.updateEmail` rejects `emailAuthFactor` with `400 InvalidRequest`, and accounts with unconfirmed emails must use `/recover/email`.
+- **Directory outages.** Password sign-in and session refresh now return after 3 seconds without the optional `didDoc` if the PLC directory is unavailable.
+- **Exact token lifetimes.** Short-lived tokens signed for PDS requests now expire after exactly 30 or 60 seconds.
+
+For operator changes, including the coordinated cutover, takedown administration and PLC key rotation for imported servers, see the [0.4.0 changelog](https://github.com/hypercerts-org/hypercerts-entryway/blob/main/CHANGELOG.md#040).
+
 ## 0.3.0: Simpler sign-up
 
 2026-12-22
