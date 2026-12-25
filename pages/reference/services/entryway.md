@@ -39,7 +39,7 @@ Nothing in this is specific to Certified from your application's side. It runs a
 
 In AT Protocol, an entryway is a single front door for a group of PDSs. Users sign in and manage their account at one address, and the entryway routes each account to the PDS that stores its repository (the account's collection of records). The Entryway takes over the sign-in role that ePDS has in production, including email and one-time-code login, so that the PDSs behind it can be standard AT Protocol PDSs.
 
-Applications keep using AT Protocol OAuth. If your application already works with ePDS, check the [differences between staging and production](/client-integration/sign-in-with-certified#staging-and-production-differences): the approval screen, email permission, Google sign-in, branding and email-first sign-in. Staging accounts are separate from production accounts.
+Applications keep using AT Protocol OAuth. If your application already works with ePDS, check the [differences between staging and production](/client-integration/sign-in-with-certified#staging-and-production-differences): Google sign-in, client branding, and email-first sign-in. Staging accounts are separate from production accounts.
 
 ### Permissions
 
@@ -48,6 +48,17 @@ During sign-in the application requests scopes, the permissions it wants. For [s
 ### Tokens and sessions
 
 The tokens the application receives are bound to a key that the application holds, a mechanism called DPoP, so a stolen token is of no use to another party. Client libraries handle this, along with refreshing tokens and restoring a session when the user returns. The session identifies the user by their DID (decentralized identifier), the permanent ID of their account.
+
+### Handles, limits, and error responses
+
+New accounts get a handle on the Entryway's hosted domain. Twenty-six common service and mail labels, including `admin`, `api`, `auth`, `mail`, and `oauth`, are reserved by default. Users can switch to a domain they own in account settings or with `com.atproto.identity.updateHandle` after verifying a DNS TXT record (`_atproto.<domain>`) or `https://<domain>/.well-known/atproto-did`.
+
+When integrating an application, account for these Entryway limits and responses:
+
+- **Sign-in rate limits.** `POST /oauth/par` allows 3,000 requests per 5 minutes per confidential client, 50 per public client per IP, and 3,000 per IP overall. Excess requests return `429 rate_limit_exceeded` with `Retry-After`.
+- **Permission size limit.** Authorization requests whose resolved permission sets and space declarations exceed 64 KiB fail with `invalid_scope`.
+- **OAuth and DPoP errors.** Failed DPoP-bound OAuth calls return `invalid_dpop_proof`, `invalid_token`, or `use_dpop_nonce` with `WWW-Authenticate`. Outages return `500` or `503` (with `Retry-After`, CORS headers, and `temporarily_unavailable` on `/oauth/*`) without `WWW-Authenticate`, so clients keep valid tokens.
+- **Account deactivation.** `com.atproto.server.deactivateAccount` rejects `deleteAfter` (`400 InvalidRequest`). Deactivating ends sessions for that account without signing the browser out of other accounts under the same email.
 
 ## Using it from your application
 

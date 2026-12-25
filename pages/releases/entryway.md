@@ -9,6 +9,41 @@ The [Entryway](/reference/services/entryway) signs users in to their Certified a
 
 These notes cover the changes you are most likely to notice. For every change, including upgrade steps for operators, see the [full changelog](https://github.com/hypercerts-org/hypercerts-entryway/blob/main/CHANGELOG.md).
 
+## 0.5.1: Expanded default reserved handles
+
+2026-12-25
+
+- **Reserved service and mail handles.** Twenty-six common service and mail labels (including `api`, `app`, `login`, `mail`, `oauth`, `status`, `support`, `www` and `xrpc`) are now reserved by default on hosted domains. Existing accounts and handles on your own domain, such as `admin.example.org`, are unaffected.
+
+**For app developers:** `com.atproto.server.createAccount` and `com.atproto.identity.updateHandle` return `409 HandleNotAvailable` for reserved names on hosted domains. For operator guidance on customizing `reservedHandles`, see the [0.5.1 changelog](https://github.com/hypercerts-org/hypercerts-entryway/blob/main/CHANGELOG.md#051).
+
+## 0.5.0: Standard API errors, safer account moves and invite updates
+
+2026-12-25
+
+**Signing in**
+
+- **Server-bound invite codes.** An invite code can now place a new account on a specific server. If an earlier sign-up failed with a code that was later disabled or bound elsewhere, you can replace it instead of being locked out.
+- **Verification code lockouts.** Sign-in and confirmation checks now lock for the rest of the hour after 15 failed code attempts (`429` with `Retry-After`).
+
+**Managing your account**
+
+- **Deactivating one account keeps browser sign-in.** Deactivating an account through an app or API session no longer signs you out of other Certified accounts in your browser. Use **Sign out all browsers** in account settings to end browser sign-in everywhere.
+- **Up-front checks for account moves.** Starting an account move now checks up front that your blobs are available and within the server's blob limit (`409 MigrationBlobsUnavailable`).
+- **Handle rate limits and errors.** Hosted handle changes are limited to 10 per account per 5 minutes. Rejected custom-domain handles now return a standard error instead of raw server output.
+
+**For app developers**
+
+- **Standard XRPC error names.** Entryway now forwards standard PDS errors (`AppPasswordAlreadyExists`, `AppPasswordLimit`, `AuthFactorTokenUnsupported`, `RegistrationProvenanceInvalid` and `IncorrectKemKey`) instead of `RequestFailed`. `com.atproto.server.createAccount` on an unhosted domain returns `UnsupportedDomain` instead of `InvalidHandle`.
+- **Expired confirmation codes.** Protocol confirmation challenges (including email and PLC signing codes) now return `ExpiredToken` when a code has expired instead of `InvalidToken`.
+- **Standard request-body errors.** Invalid JSON bodies return `400 InvalidRequest` without quoting the body, bodies over 64 kB return `413 PayloadTooLarge`, and unsupported encodings return `415 UnsupportedMediaType`.
+- **Standard OAuth and DPoP errors.** Failed DPoP-bound OAuth calls (including revoked tokens) return `invalid_dpop_proof`, `invalid_token` or `use_dpop_nonce` with `WWW-Authenticate`. Unreadable `Authorization` headers return `400 invalid_request`.
+- **Token checks during outages.** Database outages during DPoP checks return `500` or `503 AuthorityBusy` (with `Retry-After`) without `WWW-Authenticate`. Tokens for accounts with no active PDS return `403 AccountUnavailable`.
+- **OAuth CORS and outage responses.** `/oauth/*` and `/.well-known/oauth-authorization-server` now send CORS headers on preflight and `503` responses, exposing `DPoP-Nonce`, `WWW-Authenticate` and `Retry-After`. During outages, those routes return `temporarily_unavailable` JSON.
+- **Account deletion and invite queries.** `com.atproto.server.deleteAccount` now verifies the deletion token before checking the account or password. `com.atproto.server.getAccountInviteCodes` returns only standard AT Protocol fields.
+
+For operator changes, including the coordinated cutover, account and invite consoles, operator groups, delegated admin keys, content takedowns, and backup scripts, see the [0.5.0 changelog](https://github.com/hypercerts-org/hypercerts-entryway/blob/main/CHANGELOG.md#050).
+
 ## 0.4.0: Refreshed sign-in, custom domain handles and safety updates
 
 2026-12-23
