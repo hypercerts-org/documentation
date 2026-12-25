@@ -23,7 +23,7 @@ An OAuth **scope** names a permission. Start with `atproto` for sign-in by DID. 
 
 An invitation-only app might also need to check which email address received an invitation. This guide uses that example and requests `atproto account:email`. Neither scope grants permission to publish records.
 
-Request `account:email` only if you need it, and always handle a sign-in without an email. How the user can refuse it [differs between staging and production](#staging-and-production-differences).
+Request `account:email` only if you need it. With granular scopes, users can switch off email sharing on the approval screen and still sign in, so always handle a sign-in without an email.
 
 ## Publish your client metadata
 
@@ -204,7 +204,9 @@ This replaces the earlier client setup, including the private key and the two me
 
 ### Test your own metadata
 
-To test your logo, handle setting, Google, or signing key, your app needs a public HTTPS address. On the staging Entryway, branding also requires your app to be [trusted](#test-as-a-trusted-app), your logo appears only in emails, and Google sign-in is coming soon. Use a preview deployment or an HTTPS tunnel to your computer, and put its address in place of `app.example.org`. Keep the same address between runs, because to Certified a new address is a new app. Serve your logo and favicons from that address too, or they won't load. Changes to your metadata can take up to 10 minutes to appear.
+To test your handle setting, branding, Google, or signing key, your app needs a public HTTPS address. On the staging Entryway, your app name, logo, and colors appear only when your app is [trusted](#test-as-a-trusted-app), and Google sign-in is coming soon.
+
+Use a preview deployment or an HTTPS tunnel to your computer, and put its address in place of `app.example.org`. Keep the same address between runs, because to Certified a new address is a new app. Serve your logo and favicons from that address too, or they won't load; metadata changes can take up to 10 minutes to appear.
 
 ### Test as a trusted app
 
@@ -212,22 +214,19 @@ Some features only work for apps on a Certified server's trusted list:
 
 - [Custom CSS and a favicon](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-custom-css-and-favicon-for-epds-pages-trusted-clients), and `brand_color` on the Entryway.
 - [Email templates](https://github.com/hypercerts-org/ePDS/blob/main/docs/tutorial.md#optional-branding).
-- Your name and logo on the approval screen in production. The staging Entryway shows every app's name and no logo.
+- Your `client_name` and `logo_uri` on the approval screen, and on the Entryway's sign-in and email screens. Untrusted apps on the Entryway show their client ID host on the sign-in page, "An application" on the approval screen, and the Certified brandmark.
 - Skipping the approval screen for new accounts, if your metadata also sets `"epds_skip_consent_on_signup": true`. An app that skips it gets every scope it requests, including email, without asking the user.
 
 To try these on staging, email your client ID, the full metadata URL, to [team@hypercerts.org](mailto:team@hypercerts.org).
 
 ## Staging and production differences
 
-Staging runs the Entryway and production runs ePDS. A test that passes on staging doesn't cover the production-only behavior in this table:
+Staging runs the Entryway and production runs ePDS. The following table lists the remaining differences between the two environments:
 
-| | Staging (Entryway) | Production (ePDS) |
+| Feature | Staging (Entryway) | Production (ePDS) |
 |---|---|---|
-| Approval screen buttons | **Allow access** and **Cancel** | **Authorize** and **Deny access** |
-| Email permission | For now, the user allows everything you request or cancels. A fix is planned | The user can decline email sharing and still sign in |
 | Google sign-in | Coming soon | `"epds_social_providers": ["google"]`, when the server has it enabled |
-| `brand_color` | Trusted apps only | Any app |
-| `logo_uri` | Used only in a trusted app's email templates | Shown on the sign-in page |
+| `client_name`, `logo_uri`, and `brand_color` | Trusted apps only (sign-in, approval, and email screens) | Any app on the sign-in page; trusted apps on the approval screen and in email templates |
 | Email as `login_hint`, if your app collects it | In the browser redirect only | In the pushed request and the browser redirect |
 
 ## Test before going live
